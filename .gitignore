@@ -3,10 +3,9 @@
 __pycache__/
 *.egg-info/
 tools/
-data/src/
-data/builds/
-data/pairs/
-data/wad/
+# all generated data; only the placeholder is tracked
+data/*
+!data/.gitkeep
 *.wad
 *.WAD
 runs/

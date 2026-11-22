@@ -6,9 +6,12 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 BIN="$(realpath "$1")"; OUT="$(realpath -m "$2")"
 PROJ="$(mktemp -d)"
+# Seed function starts from .eh_frame: stripped binaries hide pointer-only functions from Ghidra.
+SEEDS="$PROJ/seeds.txt"
+.venv/bin/python -m gamedecomp.eh_frame "$BIN" > "$SEEDS"
 tools/ghidra/support/analyzeHeadless "$PROJ" proj \
   -import "$BIN" \
   -scriptPath "$PWD/ghidra_scripts" \
-  -postScript ExportDecompiled.java "$OUT" 60 \
+  -postScript ExportDecompiled.java "$OUT" 60 "$SEEDS" \
   -deleteProject
 rm -rf "$PROJ"

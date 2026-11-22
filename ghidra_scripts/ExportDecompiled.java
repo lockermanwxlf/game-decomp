@@ -1,14 +1,16 @@
 // Headless Ghidra post-script: decompile every function and write one JSON object per line.
 //
 //   analyzeHeadless <projdir> <projname> -import <binary> \
-//       -scriptPath ghidra_scripts -postScript ExportDecompiled.java <out.jsonl> \
+//       -scriptPath ghidra_scripts -postScript ExportDecompiled.java <out.jsonl> [timeout] [seeds.txt] \
 //       -deleteProject
+//
+// seeds.txt (optional): function start offsets, one per line, from gamedecomp.eh_frame.
 //
 // Each record: {"name", "entry", "offset", "size", "c", "error"}
 //   offset = entry - imageBase. This matches gamedecomp.dwarf_funcs offsets
 //   (DWARF low_pc - ELF load base), so records join on offset for PIE and non-PIE.
 //
-// STATUS: written for Ghidra 12.x, NOT yet run. Verify on one binary first.
+// STATUS: verified on Ghidra 12.2 (Chocolate Doom gcc -O0/-O2, 2026-11-22).
 //@category Export
 
 import ghidra.app.decompiler.DecompInterface;
@@ -18,8 +20,12 @@ import ghidra.app.script.GhidraScript;
 import ghidra.program.model.listing.Function;
 import ghidra.program.model.listing.FunctionIterator;
 
+import ghidra.program.model.address.Address;
+
 import java.io.BufferedWriter;
 import java.io.FileWriter;
+import java.nio.file.Files;
+import java.nio.file.Path;
 
 public class ExportDecompiled extends GhidraScript {
 
@@ -41,6 +47,24 @@ public class ExportDecompiled extends GhidraScript {
         return b.append('"').toString();
     }
 
+    // Create a function at every listed offset Ghidra's analysis missed.
+    // Offsets come from .eh_frame (gamedecomp.eh_frame); stripped binaries hide
+    // functions that are only reached through pointers.
+    private void seedFunctions(String path) throws Exception {
+        Address base = currentProgram.getImageBase();
+        int seeds = 0, created = 0, failed = 0;
+        for (String line : Files.readAllLines(Path.of(path))) {
+            if (line.isBlank()) continue;
+            seeds++;
+            Address a = base.add(Long.parseLong(line.trim()));
+            if (getFunctionAt(a) != null) continue;
+            disassemble(a);
+            if (createFunction(a, null) != null) created++;
+            else failed++;
+        }
+        println("ExportDecompiled: " + seeds + " seeds, created " + created + " functions, " + failed + " failed");
+    }
+
     @Override
     public void run() throws Exception {
         String[] args = getScriptArgs();
@@ -49,6 +73,7 @@ public class ExportDecompiled extends GhidraScript {
             return;
         }
         int timeout = args.length > 1 ? Integer.parseInt(args[1]) : 60;
+        if (args.length > 2) seedFunctions(args[2]);
 
         DecompInterface ifc = new DecompInterface();
         ifc.setOptions(new DecompileOptions());
@@ -62,7 +87,13 @@ public class ExportDecompiled extends GhidraScript {
             FunctionIterator it = currentProgram.getFunctionManager().getFunctions(true);
             while (it.hasNext() && !monitor.isCancelled()) {
                 Function f = it.next();
-                if (f.isExternal() || f.isThunk()) continue;
+                // Skip imports and PLT stubs. Keep thunks to internal code: at -O2 a
+                // source function that only tail-calls another becomes `endbr64; jmp X`.
+                if (f.isExternal()) continue;
+                if (f.isThunk()) {
+                    Function target = f.getThunkedFunction(true);
+                    if (target == null || target.isExternal()) continue;
+                }
                 DecompileResults r = ifc.decompileFunction(f, timeout, monitor);
                 String c = null, err = null;
                 if (r != null && r.decompileCompleted() && r.getDecompiledFunction() != null) {

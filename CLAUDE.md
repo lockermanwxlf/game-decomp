@@ -74,10 +74,12 @@ scripts/setup_python.sh       .venv + .venv-vllm                          [verif
 scripts/install_ghidra.sh     latest Ghidra -> tools/ghidra               [verified, 12.2, needs JDK 25]
 scripts/fetch_sources.sh      clone pinned train+test repos -> data/src   [verified]
 scripts/build_doom.sh         gcc/clang x opt, -g + stripped copy         [verified gcc+clang O0/O2]
-scripts/ghidra_export.sh      stripped binary -> per-function pseudo-C    [unverified]
-ghidra_scripts/ExportDecompiled.java   headless post-script, JSONL out    [written, never run]
+scripts/ghidra_export.sh      stripped binary -> per-function pseudo-C    [verified, seeds from .eh_frame]
+ghidra_scripts/ExportDecompiled.java   headless post-script, JSONL out    [verified, Ghidra 12.2]
 src/gamedecomp/dwarf_funcs.py DWARF -> function offsets, inline status, source text  [verified + tests]
 src/gamedecomp/count_funcs.py tree-sitter function counter                [verified]
+src/gamedecomp/eh_frame.py    .eh_frame FDE starts -> Ghidra function seeds [verified + tests]
+src/gamedecomp/join.py        DWARF <-> Ghidra join on offset, join-rate report [verified + tests]
 tests/                        pytest
 data/ runs/                   gitignored outputs
 ```
@@ -87,6 +89,7 @@ data/ runs/                   gitignored outputs
 - `dwarf_funcs` → `{name, decl_file, decl_line, external, ranges:[[start,end]], inlined_sites, status, source}`
   `status ∈ {out_of_line, inlined_only, no_code}`; offsets are relative to the ELF load base.
 - `ExportDecompiled.java` → `{name, entry, offset, size, c, error}`; `offset = entry - imageBase`.
+- `join` → dwarf record + `{offset, ghidra_name, pseudo_c, ghidra_error}` (matched functions only).
 - Join on `dwarf.ranges[i][0] == ghidra.offset`. Report join rate; investigate if < 95% of
   `out_of_line` functions match (GCC `.constprop/.isra/.part` clones show up as extra ranges).
 - Pairs file (to build): `{game, compiler, opt, func_key, pseudo_c, context, target_source, split}`.

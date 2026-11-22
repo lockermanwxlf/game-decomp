@@ -17,9 +17,28 @@ Last updated 2026-11-22. Update this file after every milestone.
   Ghidra 12.2 (requires Java 25, so setup_wsl.sh now installs openjdk-25-jdk); headless smoke test passes.
   Locks: `env/train.lock`, `env/vllm.lock`, `env/ghidra.version`.
 
+- [x] **Step 2, Ghidra export on Doom (2026-11-22).** gcc 15 reproduces the gcc 13 counts exactly
+  (`src/doom/` out-of-line: 725 at -O0; 640 + 82 inlined-only at -O2). DWARF↔Ghidra join on
+  `src/doom/` out-of-line functions: **gcc-O0 725/725 (100%), gcc-O2 640/640 (100%)**, 0 decompile failures.
+  Two fixes were needed:
+  - Without help, Ghidra found only 89.7% (-O0) / 64.4% (-O2): stripped binaries hide functions reached
+    only via pointers (DEH handlers, menu callbacks, action functions). Fix: seed function starts from
+    `.eh_frame` FDEs (`gamedecomp.eh_frame`), which survive `strip`; FDEs cover 100% of DWARF starts.
+    **Report this as part of the method** (it uses no symbols or debug info).
+  - 5 one-line tail-call wrappers at -O2 (`endbr64; jmp`) were skipped as thunks; now only thunks
+    to external/PLT functions are skipped.
+  Sanity check: Ghidra function size == DWARF range size for 725/725 at -O0; at -O2 Ghidra is never
+  larger (gap = inter-block alignment `nop`s, median 5 bytes).
+  Outputs (gitignored): `data/funcs/doom-gcc-O{0,2}.{dwarf,joined}.jsonl`, `data/ghidra/`.
+  Ghidra run time: ~2–4 min per binary. clang -O0/-O2 Doom builds exist but are not exported yet.
+
+**Known issue for step 8:** `dwarf_funcs._pc_range` ignores `DW_AT_ranges`, used by GCC hot/cold
+split functions at -O2 (10 in the Chocolate Doom binary, none in `src/doom/`). Those get status
+`inlined_only`/`no_code` instead of `out_of_line`. Fix before extracting the training ports.
+
 > **Toolchain changed.** The Doom counts (725 / 640 / 82) and the build verification were done on
-> Ubuntu 24.04 + gcc 13. This machine has gcc 15 (defaults to C23) and clang 21. Rebuild Doom and
-> re-measure in step 2; pin `-std=gnu99`/`gnu11` if C23 breaks the build. Report the toolchain used.
+> Ubuntu 24.04 + gcc 13. This machine has gcc 15 (defaults to C23) and clang 21. Re-measured in step 2:
+> identical counts, no `-std` pin needed. Report the toolchain used (gcc 15.2, clang 21.1.8).
 
 ## Next tasks, in order
 
@@ -27,7 +46,7 @@ Each task lists the evidence that counts as done.
 
 1. ~~**Environment on the 5090.**~~ Done. Run `setup_wsl.sh`, `setup_python.sh`, `install_ghidra.sh`.
    Done when `check_gpu.py` passes in `.venv` and `.venv-vllm`, and `env/*.lock` + `env/ghidra.version` are committed.
-2. **Ghidra export on Doom.** Run `ghidra_export.sh` on `gcc-O0` and `gcc-O2` stripped binaries.
+2. ~~**Ghidra export on Doom.**~~ Done. Run `ghidra_export.sh` on `gcc-O0` and `gcc-O2` stripped binaries.
    Fix `ExportDecompiled.java` if needed (it has never been run). Done when the DWARF↔Ghidra join
    rate on `src/doom/` out-of-line functions is ≥ 95%, reported per opt level.
 3. **Round-trip check (riskiest assumption).** Splice each *original* Doom function back in
