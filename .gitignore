@@ -12,3 +12,6 @@ data/wad/
 runs/
 !runs/.gitkeep
 .env
+
+# Windows download metadata (copying files in from Windows)
+*:Zone.Identifier

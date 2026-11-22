@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Install Ghidra into tools/ghidra (needs JDK 21 from setup_wsl.sh).
+# Install Ghidra into tools/ghidra (needs JDK 25 from setup_wsl.sh; Ghidra 12.x requires Java 25).
 #   bash scripts/install_ghidra.sh            # latest release
 #   GHIDRA_TAG=Ghidra_12.2_build bash scripts/install_ghidra.sh
 # Newest tag seen on 2026-11-22: Ghidra_12.2_build. Record whichever you use in env/ghidra.version.

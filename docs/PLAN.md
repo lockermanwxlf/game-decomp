@@ -12,12 +12,20 @@ Last updated 2026-11-22. Update this file after every milestone.
 - [x] Chocolate Doom builds with gcc and clang at -O0/-O2, with DWARF + stripped copies
 - [x] DWARF extractor maps every function to offset / inline status / source text (pytest passing)
 - [x] Function counts for all train ports
+- [x] **Step 1, environment (2026-11-22).** Machine is Ubuntu 26.04.1, gcc 15.2, clang 21.1.8, JDK 25.
+  `check_gpu.py` OK in both envs: `.venv` torch 2.11.0+cu128, `.venv-vllm` torch 2.14.0+cu130 / vLLM 0.34.0.
+  Ghidra 12.2 (requires Java 25, so setup_wsl.sh now installs openjdk-25-jdk); headless smoke test passes.
+  Locks: `env/train.lock`, `env/vllm.lock`, `env/ghidra.version`.
+
+> **Toolchain changed.** The Doom counts (725 / 640 / 82) and the build verification were done on
+> Ubuntu 24.04 + gcc 13. This machine has gcc 15 (defaults to C23) and clang 21. Rebuild Doom and
+> re-measure in step 2; pin `-std=gnu99`/`gnu11` if C23 breaks the build. Report the toolchain used.
 
 ## Next tasks, in order
 
 Each task lists the evidence that counts as done.
 
-1. **Environment on the 5090.** Run `setup_wsl.sh`, `setup_python.sh`, `install_ghidra.sh`.
+1. ~~**Environment on the 5090.**~~ Done. Run `setup_wsl.sh`, `setup_python.sh`, `install_ghidra.sh`.
    Done when `check_gpu.py` passes in `.venv` and `.venv-vllm`, and `env/*.lock` + `env/ghidra.version` are committed.
 2. **Ghidra export on Doom.** Run `ghidra_export.sh` on `gcc-O0` and `gcc-O2` stripped binaries.
    Fix `ExportDecompiled.java` if needed (it has never been run). Done when the DWARF↔Ghidra join

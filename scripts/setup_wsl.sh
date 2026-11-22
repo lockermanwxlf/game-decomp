@@ -15,7 +15,7 @@ sudo apt-get install -y \
   build-essential gcc clang lld gdb binutils cmake ninja-build make scons pkg-config \
   git curl unzip jq \
   python3 python3-venv python3-dev \
-  openjdk-21-jdk \
+  openjdk-25-jdk \
   libsdl2-dev libsdl2-mixer-dev libsdl2-net-dev libpng-dev libcurl4-openssl-dev \
   libopenal-dev libjpeg-dev zlib1g-dev libgl-dev
 

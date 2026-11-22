@@ -55,7 +55,7 @@ No late days on any project deliverable. Prefer a smaller finished result over a
 
 ## Environment
 
-- WSL2 Ubuntu 24.04 on Windows; RTX 5090 32 GB (Blackwell, sm_120). The NVIDIA driver lives on
+- WSL2 Ubuntu 26.04 on Windows (gcc 15, clang 21; earlier counts were on 24.04/gcc 13); RTX 5090 32 GB (Blackwell, sm_120). The NVIDIA driver lives on
   Windows — never install a Linux NVIDIA driver inside WSL.
 - Keep everything under `~/game-decomp` (ext4). Never build or train from `/mnt/c`.
 - `.venv` = data + training (torch from the cu128+ index). `.venv-vllm` = inference server only
@@ -69,9 +69,9 @@ No late days on any project deliverable. Prefer a smaller finished result over a
 
 ```
 configs/sources.yaml          pinned game repos, roles (train/test/reference), function counts
-scripts/setup_wsl.sh          apt deps, uv, GPU visibility check          [verified on Ubuntu 24.04 except GPU]
-scripts/setup_python.sh       .venv + .venv-vllm                          [unverified: needs the 5090]
-scripts/install_ghidra.sh     latest Ghidra -> tools/ghidra               [unverified]
+scripts/setup_wsl.sh          apt deps, uv, GPU visibility check          [verified, Ubuntu 26.04 + GPU]
+scripts/setup_python.sh       .venv + .venv-vllm                          [verified on the 5090]
+scripts/install_ghidra.sh     latest Ghidra -> tools/ghidra               [verified, 12.2, needs JDK 25]
 scripts/fetch_sources.sh      clone pinned train+test repos -> data/src   [verified]
 scripts/build_doom.sh         gcc/clang x opt, -g + stripped copy         [verified gcc+clang O0/O2]
 scripts/ghidra_export.sh      stripped binary -> per-function pseudo-C    [unverified]
