@@ -78,6 +78,32 @@ Last updated 2026-11-22. Update this file after every milestone.
   Possible follow-up for the report: operator-mutation sweep over executed functions to give the
   oracle's detection rate (~17 min per opt level with 8 workers).
 
+- [x] **Step 5, Ghidra baseline (2026-11-22).** First real result. Input = Ghidra pseudo-C, leading
+  comments stripped, placeholders renamed (`gamedecomp.symbols`, decided with Jake: 95% of FUN_/DAT_
+  placeholders resolve; 580/725 functions fully). Every candidate is spliced after
+  `harness/ghidra_prelude.h` + a `#line` directive (keeps `__LINE__` for Z_ChangeTag). Scored by
+  `gamedecomp.score`: compile, per-function normalized asm (instruction edit similarity, exact),
+  DEMO1–3 behavior for demo-covered functions.
+
+  | gcc | compiles | asm exact | asm sim (compiled / all) | behavior pass (covered+compiled / all covered) |
+  |---|---|---|---|---|
+  | -O0 | 122/725 (16.8%) | 38 (5.2%) | 0.805 / 0.135 | 36/43 (83.7%) / 36/347 (10.4%) |
+  | -O2 | 63/640 (9.8%) | 40 (6.2%) | 0.833 / 0.082 | 23/27 (85.2%) / 23/331 (6.9%) |
+
+  Compile errors (-O0 / -O2): type_mismatch 354/307 (mostly int<->pointer: Ghidra types pointers as
+  `long`, and **gcc ≥14 makes `-Wint-conversion` an error** — note for the report), conflicting_types
+  150/145 (Ghidra signature vs. the header prototype), undeclared 73/58 (`in_R9`, `unaff_*`, unresolved
+  `DAT_`), syntax 23/32, arity 2/33 (-O2: calls to `.constprop`/`.isra` clones). 6 of 7 -O0 behavior
+  failures crash (stream cut short); ST_Ticker draws wrong frames.
+  **Control:** original source through the same scorer, gcc-O0: 725/725 compile, 724/725 asm exact,
+  347/347 behavior pass. The one miss (R_GenerateComposite, `__LINE__` shifted by the prelude) led to the
+  `#line` fix; re-scored after it, all 14 r_data.c functions are exact (full -O0 re-run not repeated).
+  gcc-O2 (after the `#line` fix): 640/640 compile, 638/640 asm exact, 331/331 behavior pass; the 2 misses
+  had no asm score because their only out-of-line copy is an `.isra` clone. `asm.func_ranges` now falls
+  back to clones; re-scored, both are exact. Ghidra -O2 numbers unchanged by that fix.
+  Outputs in `runs/{ghidra,control}/` (gitignored).
+  Runtime: ~2 min per opt level for Ghidra; up to ~10 min when everything compiles (demo replays).
+
 **Known issue for step 8:** `dwarf_funcs._pc_range` ignores `DW_AT_ranges`, used by GCC hot/cold
 split functions at -O2 (10 in the Chocolate Doom binary, none in `src/doom/`). Those get status
 `inlined_only`/`no_code` instead of `out_of_line`. Fix before extracting the training ports.
@@ -106,7 +132,7 @@ Each task lists the evidence that counts as done.
    P_Random index) if statdump is too coarse. Verify these flags exist in the pinned version.
    Done when the original build produces a stable hash across 3 runs and a deliberately
    broken function changes it.
-5. **Ghidra baseline number.** Raw Ghidra pseudo-C spliced in (plus a small header typedef'ing
+5. ~~**Ghidra baseline number.**~~ Done. Raw Ghidra pseudo-C spliced in (plus a small header typedef'ing
    Ghidra types like `undefined4`). Report compile rate and demo pass rate for gcc -O0/-O2.
    This is the first real result.
 6. **Un-tuned 9B-v2 number.** vLLM server, exact LLM4Decompile-Ref prompt, external-symbol

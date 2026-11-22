@@ -11,3 +11,4 @@ must be explainable by the author.
 | 2026-11-22 | Claude Code (Opus 5.5) | Step 2: ran Doom builds + Ghidra export; diagnosed low join rate; wrote `eh_frame.py` seeding, `join.py`, thunk fix in `ExportDecompiled.java`, tests |
 | 2026-11-22 | Claude Code (Opus 5.5) | Step 3: wrote `splice.py`, `roundtrip.py`, tests; found `__FILE__` path and WSL PATH issues and fixed build flags/scripts; re-ran export/join |
 | 2026-11-22 | Claude Code (Opus 5.5) | Step 4: wrote `harness/doom/statehash.c`, `doom_build.py`, `demo_oracle.py`, tests; diagnosed wipe + ASLR nondeterminism; ran no-op/broken-function/gcov checks |
+| 2026-11-22 | Claude Code (Opus 5.5) | Step 5: wrote `symbols.py`, `asm.py`, `score.py`, `candidates.py`, `ghidra_prelude.h`, tests; ran Ghidra baseline + original-source control |

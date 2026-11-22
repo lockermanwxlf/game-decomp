@@ -36,6 +36,11 @@ No late days on any project deliverable. Prefer a smaller finished result over a
 2. **External-symbol context**: every model also gets names + signatures of the callees, globals
    and struct types the function references. Local variable names are NOT given. Same context for
    every model. Rationale: splice-in compile success must not depend on memorizing Doom's names.
+   *Clarified with Jake 2026-11-22:* Ghidra's placeholders (`FUN_<addr>`, `DAT_<addr>`, `PTR_DAT_<addr>`, …)
+   whose address is exactly a `.symtab` symbol of the unstripped build are renamed to the real name in the
+   pseudo-C, and the function gets its own name back, before ANY model, the Ghidra baseline, or a training
+   pair sees it (`gamedecomp.symbols`). Addresses inside a symbol stay as Ghidra printed them.
+   Every spliced candidate (all models alike) is preceded by `harness/ghidra_prelude.h` (Ghidra types/macros).
 3. **Split by whole game.** Test = Chocolate Doom `src/doom/` + a synthetic game. Heretic, Hexen,
    Strife (same repo) and anything Doom-derived never enter training. Run a MinHash near-dup check
    train↔test before training; report the result.
@@ -84,6 +89,11 @@ src/gamedecomp/doom_build.py  Doom configure/build: flags + oracle link    [veri
 src/gamedecomp/splice.py      Workspace: copy tree, replace one function, rebuild [verified + tests]
 src/gamedecomp/demo_oracle.py replay DEMO1-3 headless, per-tic hash streams [verified + tests]
 harness/doom/statehash.c      --wrap'd G_Ticker/I_FinishUpdate state+frame hashes [verified]
+harness/ghidra_prelude.h      Ghidra types/macros, prepended to every candidate [verified]
+src/gamedecomp/symbols.py     .symtab names -> rename FUN_/DAT_ in pseudo-C   [verified + tests]
+src/gamedecomp/asm.py         per-function normalized objdump + edit similarity [verified + tests]
+src/gamedecomp/candidates.py  candidate files: ghidra baseline, original control [verified]
+src/gamedecomp/score.py       splice + compile + asm + demo behavior per function [verified + tests]
 src/gamedecomp/roundtrip.py   splice originals back, require byte-identical binary [verified]
 tests/                        pytest
 data/ runs/                   gitignored outputs
@@ -97,6 +107,8 @@ data/ runs/                   gitignored outputs
 - `join` → dwarf record + `{offset, ghidra_name, pseudo_c, ghidra_error}` (matched functions only).
 - Join on `dwarf.ranges[i][0] == ghidra.offset`. Report join rate; investigate if < 95% of
   `out_of_line` functions match (GCC `.constprop/.isra/.part` clones show up as extra ranges).
+- Candidates (score input): `{name, decl_file, decl_line, text}`; score output adds
+  `{compiles, error_kind, error, asm_sim, asm_exact, behavior ∈ pass|fail|not_covered, divergence}`.
 - Pairs file (to build): `{game, compiler, opt, func_key, pseudo_c, context, target_source, split}`.
 
 ## Measured so far (2026-11-22, gcc 13 / clang, Ubuntu 24.04)
