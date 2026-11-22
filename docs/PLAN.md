@@ -1,0 +1,72 @@
+# Plan and status
+
+Last updated 2026-11-22. Update this file after every milestone.
+
+> Status below only reflects what was built and verified in this repo. If Jake did work elsewhere
+> (check-in results, a recorded baseline number, a started synthetic game), add it here first.
+
+## Done (verified)
+
+- [x] Pinned source list for test + train games (`configs/sources.yaml`)
+- [x] Fetch script clones all 8 repos at pinned commits
+- [x] Chocolate Doom builds with gcc and clang at -O0/-O2, with DWARF + stripped copies
+- [x] DWARF extractor maps every function to offset / inline status / source text (pytest passing)
+- [x] Function counts for all train ports
+
+## Next tasks, in order
+
+Each task lists the evidence that counts as done.
+
+1. **Environment on the 5090.** Run `setup_wsl.sh`, `setup_python.sh`, `install_ghidra.sh`.
+   Done when `check_gpu.py` passes in `.venv` and `.venv-vllm`, and `env/*.lock` + `env/ghidra.version` are committed.
+2. **Ghidra export on Doom.** Run `ghidra_export.sh` on `gcc-O0` and `gcc-O2` stripped binaries.
+   Fix `ExportDecompiled.java` if needed (it has never been run). Done when the DWARF↔Ghidra join
+   rate on `src/doom/` out-of-line functions is ≥ 95%, reported per opt level.
+3. **Round-trip check (riskiest assumption).** Splice each *original* Doom function back in
+   unchanged via the splice tool, rebuild, confirm the binary is behavior-identical. Done when the
+   splice tool exists and the round-trip pass rate is reported. Functions that fail round-trip are
+   excluded from the test set and counted.
+4. **Behavioral oracle.** Get `doom1.wad` (shareware v1.9, freely redistributable) into `data/wad/`.
+   Its built-in DEMO1–3 replay under Chocolate Doom. Run headless (`SDL_VIDEODRIVER=dummy`,
+   `-nosound`, `-timedemo`/`-nodraw`); check `-statdump` output first since Chocolate Doom
+   ships it for regression testing, then add a per-tic state hash (player mobj x/y/z/angle +
+   P_Random index) if statdump is too coarse. Verify these flags exist in the pinned version.
+   Done when the original build produces a stable hash across 3 runs and a deliberately
+   broken function changes it.
+5. **Ghidra baseline number.** Raw Ghidra pseudo-C spliced in (plus a small header typedef'ing
+   Ghidra types like `undefined4`). Report compile rate and demo pass rate for gcc -O0/-O2.
+   This is the first real result.
+6. **Un-tuned 9B-v2 number.** vLLM server, exact LLM4Decompile-Ref prompt, external-symbol
+   context, greedy decoding, same splice-and-score. Doom gcc -O0/-O2 first.
+7. **Synthetic test game.** ≥ 500 functions, deterministic, input replay + per-tick hash.
+   Freeze and record its sha256 here: `SHA256 = (not yet)`. Must happen before step 9.
+8. **Training data.** Build all train ports at -O0..-O3 (gcc first; clang if time), DWARF extract,
+   Ghidra export, build pairs, MinHash near-dup within train and train↔test, subsample 10–20k pairs.
+   Start with ioq3 + yquake2 (C, cmake/make, least friction); add C++ ports after.
+9. **Game LoRA on 9B-v2** (QLoRA, PEFT + TRL). Score on both test sets.
+10. **Controls**: non-game LoRA (decompile-ghidra-100k subsample, same size), then Yi-Coder-9B + game LoRA.
+11. **Frontier baseline**: ~200 functions per test set, same input and context.
+12. **Analysis**: model × opt level × test set table with bootstrap CIs; readability metrics; figures.
+13. **Slides, then report.**
+
+## Cut list (drop from the top when time runs short)
+
+1. Agent-harness / WebAssembly stretch goal
+2. clang builds of the training ports (keep gcc only)
+3. Yi-Coder-9B control
+4. -O1 and -O3 (keep -O0 and -O2)
+5. Non-game LoRA control
+6. Frontier runs beyond ~200 functions per test set
+
+Never cut: Ghidra baseline, un-tuned 9B-v2, game LoRA, both test sets, behavioral eval on Doom.
+
+## Calendar
+
+| Target | Milestone |
+|---|---|
+| Nov 24 | Steps 1–5 (environment, Ghidra join, round-trip, oracle, Ghidra baseline number) |
+| Nov 27 | Step 6 (un-tuned number) and step 7 (synthetic game frozen) |
+| Nov 30 | Step 8 (training data) and step 9 (game LoRA trained and scored) |
+| Dec 1 | Draft slides with whatever results exist (day-1 slides due Dec 2, 11:59 AM) |
+| Dec 2–6 | Steps 10–12 |
+| Dec 7–11 | Final report |

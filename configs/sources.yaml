@@ -1,0 +1,92 @@
+# Game sources. Pinned to the commits that were counted on 2026-11-22.
+# role: train | test | reference
+#   train      -> feeds LoRA training pairs
+#   test       -> held out; never in training data
+#   reference  -> original id/EA releases, kept for citations and the
+#                 proposal's function counts; most do NOT build on modern Linux
+#
+# `funcs` = unique function definitions with >= 5 lines, exact-dedup
+# (src/gamedecomp/count_funcs.py). Recount after any commit change.
+# Union of all train ports after cross-game exact dedup: ~34,100.
+
+games:
+  # ---------- test ----------
+  - name: chocolate-doom
+    repo: chocolate-doom/chocolate-doom
+    commit: a2dfd51fcc00d272dc8a17a97ccd6683333ff4ea
+    role: test
+    lang: c
+    test_scope: src/doom/          # only Doom game code counts as the test set
+    build: cmake                   # verified: builds on Ubuntu 24.04, see scripts/build_doom.sh
+    notes: >
+      Same repo also contains Heretic, Hexen and Strife (Doom-engine games).
+      Keep ALL of them out of training. DWARF check: 725 Doom functions have
+      machine code at -O0, 640 at -O2 (82 fully inlined) with gcc 13.
+
+  # ---------- train ----------
+  - name: quakespasm
+    repo: sezero/quakespasm
+    commit: 13f16f2b28f288ba29a0222c28bcf1e41d60cc5a
+    role: train
+    lang: c
+    funcs: 1710
+    build: make (Quake/Makefile)
+  - name: yquake2
+    repo: yquake2/yquake2
+    commit: 7e75145ce43e2dcc7b76d1a7468908b4cb3d76ed
+    role: train
+    lang: c
+    funcs: 3806
+    build: make or cmake
+  - name: ioq3
+    repo: ioquake/ioq3
+    commit: 52088b9eae247d8e321c8dc1fb49a879652854f9
+    role: train
+    lang: c
+    funcs: 6468
+    build: cmake
+  - name: OpenJK
+    repo: JACoders/OpenJK
+    commit: 260c59c2907187af555a676fe0cc798893bf7757
+    role: train
+    lang: c++
+    funcs: 14159
+    build: cmake
+    notes: Built on the Quake III engine; 1,509 exact-duplicate functions with ioq3. Near-dup pass required.
+  - name: dxx-rebirth
+    repo: dxx-rebirth/dxx-rebirth
+    commit: fda30d3aa27e36ce6d72465d8dcf78dd44b64c26
+    role: train
+    lang: c++
+    funcs: 3899
+    build: scons
+    notes: Descent I and II. Modernized to C++.
+  - name: Wolf4SDL
+    repo: KS-Presto/Wolf4SDL
+    commit: dc8b250af35fb0ace68db5eb879490b50068c20e
+    role: train
+    lang: c
+    funcs: 596
+    build: make
+  - name: Vanilla-Conquer
+    repo: TheAssemblyArmada/Vanilla-Conquer
+    commit: 9103a8e5aa9189ac222b74b5e439d0ae2c4fc39a
+    role: train
+    lang: c++
+    funcs: 5206
+    build: cmake
+    notes: Cross-platform port of the EA Command & Conquer / Red Alert GPL release.
+
+  # ---------- reference only (original releases) ----------
+  - {name: DOOM, repo: id-Software/DOOM, commit: a77dfb96cb91780ca334d0d4cfd86957558007e0, role: reference, funcs: 737}
+  - {name: Quake, repo: id-Software/Quake, commit: bf4ac424ce754894ac8f1dae6a3981954bc9852d, role: reference, funcs: 2427}
+  - {name: Quake-2, repo: id-Software/Quake-2, commit: 372afde46e7defc9dd2d719a1732b8ace1fa096e, role: reference, funcs: 2774}
+  - {name: Quake-III-Arena, repo: id-Software/Quake-III-Arena, commit: dbe4ddb10315479fc00086f08e25d968b4b43c49, role: reference, funcs: 8140}
+  - {name: wolf3d, repo: id-Software/wolf3d, commit: 05167784ef009d0d0daefe8d012b027f39dc8541, role: reference, funcs: 480}
+  - {name: CnC_Remastered_Collection, repo: electronicarts/CnC_Remastered_Collection, commit: f1f0d42bc2dcd06d5d1df943c6150ab34bf307ae, role: reference, funcs: 5608}
+
+# Non-game control data (same input format as LLM4Decompile-Ref training):
+#   HF dataset LLM4Binary/decompile-ghidra-100k
+# Models:
+#   LLM4Binary/llm4decompile-9b-v2   (main base, Ref = Ghidra pseudo-C in)
+#   01-ai/Yi-Coder-9B                 (9b-v2's base model; equal-size control)

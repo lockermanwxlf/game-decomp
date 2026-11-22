@@ -1,0 +1,14 @@
+.venv/
+.venv-vllm/
+__pycache__/
+*.egg-info/
+tools/
+data/src/
+data/builds/
+data/pairs/
+data/wad/
+*.wad
+*.WAD
+runs/
+!runs/.gitkeep
+.env
