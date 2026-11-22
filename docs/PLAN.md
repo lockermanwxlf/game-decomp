@@ -50,6 +50,34 @@ Last updated 2026-11-22. Update this file after every milestone.
   calls in the same file, so whole-binary identity is too strict for model outputs. Score assembly
   per function (the spliced function's bytes), not whole-binary hashes.
 
+- [x] **Step 4, behavioral oracle (2026-11-22).** `doom1.wad` from Ubuntu's `doom-wad-shareware`
+  (md5 `f0cefca49926d00903cf57551d901abe` = shareware v1.9, checked by `demo_oracle`).
+  `-statdump` is useless here: it records only *completed* levels and DEMO1–3 end mid-level (0 captured).
+  Instead `harness/doom/statehash.c` is linked into every build with `-Wl,--wrap` (no game source
+  edited; inert unless `DOOM_STATEHASH` is set): per tic it hashes RNG indices, every mobj, the
+  player, and sector heights/light (T lines); per tic it also hashes the first frame drawn
+  (320x200 buffer + palette, F lines). `gamedecomp.demo_oracle` runs DEMO1–3 headless
+  (`-timedemo -noblit -nosound`, SDL dummy driver): 5026/3836/2134 tics, ~11 s for all three.
+  - **Stable:** identical streams over 3 runs for gcc/clang × -O0/-O2. gcc-O0, gcc-O2 and clang-O0
+    even agree with each other; clang-O2 matches on game state but differs in ~30% of frames
+    (likely renderer UB). Irrelevant for scoring: spliced builds are compared to the same build config.
+  - Two nondeterminism sources fixed: (1) wipe frames depend on wall-clock time, so they're never
+    hashed (`--wrap=wipe_ScreenWipe`); (2) **ASLR**: the renderer occasionally reads past a texture
+    into zone-allocator headers (pointers), changing 2 px in a few frames per run. Demos now run under
+    `setarch -R`. False-failure check: behavior-neutral but size-changing splices (a `volatile` local)
+    in 40 random -O0 + 80 random -O2 functions: **0/120 oracle differences**.
+  - **Sensitive:** deliberately broken P_AproxDistance, A_Chase (game state, diverge by tic 68–440),
+    ST_calcPainOffset and R_DrawColumn (frames only) are all flagged in all 3 demos.
+    R_DrawColumnLow (low detail never used) and M_ChangeDetail (menu) are not, as expected.
+  - **Coverage (gcov):** the demos execute **347/725 (47.9%)** gcc-O0 and **331/640 (51.7%)** gcc-O2
+    test functions (`data/funcs/doom-demo-executed.json`). Behavior is "not covered", not "pass", for
+    the rest; differential fuzzing of leaf functions is the only other behavioral signal.
+  Because the harness changed the binaries, step 2–3 outputs were regenerated: join still 725/725 and
+  640/640, round-trip still 100%. Builds now go through `gamedecomp.doom_build` (single source of
+  truth for flags, shared with the splice workspaces); `build_doom.sh` is a thin wrapper.
+  Possible follow-up for the report: operator-mutation sweep over executed functions to give the
+  oracle's detection rate (~17 min per opt level with 8 workers).
+
 **Known issue for step 8:** `dwarf_funcs._pc_range` ignores `DW_AT_ranges`, used by GCC hot/cold
 split functions at -O2 (10 in the Chocolate Doom binary, none in `src/doom/`). Those get status
 `inlined_only`/`no_code` instead of `out_of_line`. Fix before extracting the training ports.
@@ -71,7 +99,7 @@ Each task lists the evidence that counts as done.
    unchanged via the splice tool, rebuild, confirm the binary is behavior-identical. Done when the
    splice tool exists and the round-trip pass rate is reported. Functions that fail round-trip are
    excluded from the test set and counted.
-4. **Behavioral oracle.** Get `doom1.wad` (shareware v1.9, freely redistributable) into `data/wad/`.
+4. ~~**Behavioral oracle.**~~ Done. Get `doom1.wad` (shareware v1.9, freely redistributable) into `data/wad/`.
    Its built-in DEMO1–3 replay under Chocolate Doom. Run headless (`SDL_VIDEODRIVER=dummy`,
    `-nosound`, `-timedemo`/`-nodraw`); check `-statdump` output first since Chocolate Doom
    ships it for regression testing, then add a per-tic state hash (player mobj x/y/z/angle +
