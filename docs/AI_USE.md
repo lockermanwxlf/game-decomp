@@ -9,3 +9,4 @@ must be explainable by the author.
 | 2026-11-22 | Claude (claude.ai) | Initial repo scaffold: setup scripts, DWARF extractor + tests, Ghidra export script, docs |
 | 2026-11-22 | Claude Code (Opus 5.5) | Ran environment setup on the 5090 machine; switched JDK 21→25 for Ghidra 12.2; added Zone.Identifier ignore rule |
 | 2026-11-22 | Claude Code (Opus 5.5) | Step 2: ran Doom builds + Ghidra export; diagnosed low join rate; wrote `eh_frame.py` seeding, `join.py`, thunk fix in `ExportDecompiled.java`, tests |
+| 2026-11-22 | Claude Code (Opus 5.5) | Step 3: wrote `splice.py`, `roundtrip.py`, tests; found `__FILE__` path and WSL PATH issues and fixed build flags/scripts; re-ran export/join |

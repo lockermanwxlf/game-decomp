@@ -145,6 +145,11 @@ def _parser(path):
 
 def _defs_in(path):
     src = open(path, "rb").read()
+    return src, _defs_in_bytes(src, path)
+
+
+def _defs_in_bytes(src: bytes, path: str):
+    """All function_definition nodes in src (path only picks the C vs C++ grammar)."""
     tree = _parser(path).parse(src)
     out, stack = [], [tree.root_node]
     while stack:
@@ -153,7 +158,17 @@ def _defs_in(path):
             out.append(n)
             continue
         stack.extend(n.children)
-    return src, out
+    return out
+
+
+def find_def(src: bytes, defs, name: str, decl_line: int):
+    """The definition node whose span contains decl_line and whose header mentions name."""
+    for d in defs:
+        if d.start_point[0] + 1 <= decl_line <= d.end_point[0] + 1:
+            text = src[d.start_byte:d.end_byte].decode("latin-1")
+            if name in text.split("{", 1)[0]:
+                return d
+    return None
 
 
 def attach_source(funcs: list[Func], src_root: str) -> dict:
@@ -168,13 +183,9 @@ def attach_source(funcs: list[Func], src_root: str) -> dict:
             continue
         src, defs = _defs_in(path)
         for f in fs:
-            # the definition whose span contains decl_line and whose text mentions the name
-            for d in defs:
-                if d.start_point[0] + 1 <= f.decl_line <= d.end_point[0] + 1:
-                    text = src[d.start_byte:d.end_byte].decode("latin-1")
-                    if f.name in text.split("{", 1)[0]:
-                        found[f.key] = text
-                        break
+            d = find_def(src, defs, f.name, f.decl_line)
+            if d is not None:
+                found[f.key] = src[d.start_byte:d.end_byte].decode("latin-1")
     return found
 
 

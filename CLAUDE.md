@@ -73,13 +73,15 @@ scripts/setup_wsl.sh          apt deps, uv, GPU visibility check          [verif
 scripts/setup_python.sh       .venv + .venv-vllm                          [verified on the 5090]
 scripts/install_ghidra.sh     latest Ghidra -> tools/ghidra               [verified, 12.2, needs JDK 25]
 scripts/fetch_sources.sh      clone pinned train+test repos -> data/src   [verified]
-scripts/build_doom.sh         gcc/clang x opt, -g + stripped copy         [verified gcc+clang O0/O2]
+scripts/build_doom.sh         gcc/clang x opt, -g + stripped copy         [verified gcc+clang O0/O2; flags mirror splice.c_flags]
 scripts/ghidra_export.sh      stripped binary -> per-function pseudo-C    [verified, seeds from .eh_frame]
 ghidra_scripts/ExportDecompiled.java   headless post-script, JSONL out    [verified, Ghidra 12.2]
 src/gamedecomp/dwarf_funcs.py DWARF -> function offsets, inline status, source text  [verified + tests]
 src/gamedecomp/count_funcs.py tree-sitter function counter                [verified]
 src/gamedecomp/eh_frame.py    .eh_frame FDE starts -> Ghidra function seeds [verified + tests]
 src/gamedecomp/join.py        DWARF <-> Ghidra join on offset, join-rate report [verified + tests]
+src/gamedecomp/splice.py      Workspace: copy tree, replace one function, rebuild [verified + tests]
+src/gamedecomp/roundtrip.py   splice originals back, require byte-identical binary [verified]
 tests/                        pytest
 data/ runs/                   gitignored outputs
 ```

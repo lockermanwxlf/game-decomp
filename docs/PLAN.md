@@ -32,6 +32,24 @@ Last updated 2026-11-22. Update this file after every milestone.
   Outputs (gitignored): `data/funcs/doom-gcc-O{0,2}.{dwarf,joined}.jsonl`, `data/ghidra/`.
   Ghidra run time: ~2–4 min per binary. clang -O0/-O2 Doom builds exist but are not exported yet.
 
+- [x] **Step 3, splice tool + round-trip (2026-11-22).** `gamedecomp.splice.Workspace` = private copy
+  of the tree + its own Ninja build; `replace()` swaps one definition (same tree-sitter locator as
+  extraction), rebuilds, restores. `gamedecomp.roundtrip` splices every original function back:
+  **gcc-O0 725/725, gcc-O2 640/640 byte-identical stripped binaries (100%)**; 0 excluded.
+  ~1 min per opt level with 8 workers (~0.7 s per splice+rebuild).
+  Negative control: inserting a no-op `volatile` local changes the binary for 20/20 sampled functions.
+  Fixes found along the way:
+  - `__FILE__` embedded absolute paths (z_zone.h / m_misc.h macros), so a copy of the tree built a
+    different binary. Added `-fmacro-prefix-map=<src>/=` to the build flags and drop `.note.gnu.build-id`
+    when stripping. Workspace baselines are now byte-identical to `data/builds/` (all 16).
+    Doom binaries were rebuilt and steps 2's export/join re-run: still 725/725 and 640/640.
+  - WSL appends 16 Windows `/mnt/c` dirs to PATH; CMake configure took 3 min each. Scripts now strip
+    them (configure 3 s, all 4 Doom builds 20 s). Permanent fix (Jake's call): `appendWindowsPath=false`
+    under `[interop]` in `/etc/wsl.conf`.
+  **For step 5:** a model output with a different line count shifts `__LINE__` in later `Z_ChangeTag`
+  calls in the same file, so whole-binary identity is too strict for model outputs. Score assembly
+  per function (the spliced function's bytes), not whole-binary hashes.
+
 **Known issue for step 8:** `dwarf_funcs._pc_range` ignores `DW_AT_ranges`, used by GCC hot/cold
 split functions at -O2 (10 in the Chocolate Doom binary, none in `src/doom/`). Those get status
 `inlined_only`/`no_code` instead of `out_of_line`. Fix before extracting the training ports.
@@ -49,7 +67,7 @@ Each task lists the evidence that counts as done.
 2. ~~**Ghidra export on Doom.**~~ Done. Run `ghidra_export.sh` on `gcc-O0` and `gcc-O2` stripped binaries.
    Fix `ExportDecompiled.java` if needed (it has never been run). Done when the DWARF↔Ghidra join
    rate on `src/doom/` out-of-line functions is ≥ 95%, reported per opt level.
-3. **Round-trip check (riskiest assumption).** Splice each *original* Doom function back in
+3. ~~**Round-trip check (riskiest assumption).**~~ Done. Splice each *original* Doom function back in
    unchanged via the splice tool, rebuild, confirm the binary is behavior-identical. Done when the
    splice tool exists and the round-trip pass rate is reported. Functions that fail round-trip are
    excluded from the test set and counted.
