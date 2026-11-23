@@ -187,14 +187,46 @@ Last updated 2026-11-22. Update this file after every milestone.
     very large structs would be stubbed by the 2500-char cap anyway. Same rule for train and test.
   - quakespasm/C++ ports not needed for 10–20k pairs; available if more data is wanted.
 
-- [ ] **Step 9, game LoRA (in progress, started 2026-11-22 ~21:00).** bf16 LoRA (not 4-bit QLoRA: the
-  9B base fits in 32 GB with gradient checkpointing, and bf16 is faster and loses nothing), r=16, alpha=32,
-  dropout 0.05, all attention+MLP projections, lr 2e-4 cosine, 3% warmup, 1 epoch, effective batch 16,
-  loss on target+EOS only (`configs/lora.yaml`, shared by every adapter). 54.5M trainable params.
-  Smoke test: ~1,060 tokens/s, 17.6 s/step, 938 steps → ~4.7 h; GPU ~30 GB. Pre-training val loss 0.49.
-  Lanternfall baselines meanwhile (same fits subset as the models: 504 at -O0, 441 at -O2):
-  Ghidra compiles 95/504 (18.8%) / 48/441 (10.9%); behavior pass 79/497 (15.9%) / 47/435 (10.8%)
-  of replay-covered functions.
+- [x] **Step 9, game LoRA (2026-11-23). H1 not supported: the game LoRA is worse than un-tuned 9B-v2.**
+  bf16 LoRA (not 4-bit QLoRA: the 9B base fits in 32 GB with gradient checkpointing, and bf16 is faster
+  and loses nothing), r=16, alpha=32, dropout 0.05, all attention+MLP projections, lr 2e-4 cosine, 3% warmup,
+  1 epoch, effective batch 16, loss on target+EOS only (`configs/lora.yaml`, shared by every adapter).
+  54.5M trainable params. 938 steps, ~3 h 55 min, GPU ~30-32 GB, no crashes.
+  Val loss (200 fixed val pairs): 0.49 before -> 0.255 (step 200) -> 0.238 (step 400) -> **0.234** final.
+  Served with vLLM `--enable-lora --max-lora-rank 16`; same prompts, greedy, one attempt.
+  Target function found in the output: Doom 701/706, 597/612; Lanternfall 502/504, 439/441.
+
+  Same function sets per row (fits subset; Doom Ghidra row from step 5 on the same subset).
+  asm sim = mean over compiled / over all (0 if not compiled); behavior = pass / replay-covered.
+
+  | game | gcc | system | compiles | asm exact | asm sim | behavior pass |
+  |---|---|---|---|---|---|---|
+  | Doom | -O0 | Ghidra | 122 (17.3%) | 38 (5.4%) | 0.805 / 0.139 | 36/334 (10.8%) |
+  | Doom | -O0 | 9B-v2 | 452 (64.0%) | 150 (21.2%) | 0.813 / 0.520 | 127/334 (38.0%) |
+  | Doom | -O0 | 9B-v2 + game LoRA | 264 (37.4%) | 104 (14.7%) | 0.853 / 0.319 | 81/334 (24.3%) |
+  | Doom | -O2 | Ghidra | 63 (10.3%) | 40 (6.5%) | 0.833 / 0.086 | 23/315 (7.3%) |
+  | Doom | -O2 | 9B-v2 | 333 (54.4%) | 114 (18.6%) | 0.704 / 0.383 | 93/315 (29.5%) |
+  | Doom | -O2 | 9B-v2 + game LoRA | 187 (30.6%) | 67 (10.9%) | 0.772 / 0.199 | 59/315 (18.7%) |
+  | Lanternfall | -O0 | Ghidra | 95 (18.8%) | 21 (4.2%) | 0.722 / 0.136 | 79/497 (15.9%) |
+  | Lanternfall | -O0 | 9B-v2 | 382 (75.8%) | 140 (27.8%) | 0.821 / 0.622 | 260/497 (52.3%) |
+  | Lanternfall | -O0 | 9B-v2 + game LoRA | 204 (40.5%) | 120 (23.8%) | 0.882 / 0.357 | 179/497 (36.0%) |
+  | Lanternfall | -O2 | Ghidra | 48 (10.9%) | 27 (6.1%) | 0.767 / 0.084 | 47/435 (10.8%) |
+  | Lanternfall | -O2 | 9B-v2 | 289 (65.5%) | 106 (24.0%) | 0.715 / 0.468 | 172/435 (39.5%) |
+  | Lanternfall | -O2 | 9B-v2 + game LoRA | 170 (38.5%) | 103 (23.4%) | 0.822 / 0.317 | 140/435 (32.2%) |
+
+  When the LoRA output compiles it is better: higher asm similarity, and behavior pass among
+  replay-covered compiled functions 76% vs 61% (Doom -O0), 88% vs 69% (Lanternfall -O0). It compiles far less:
+  - **Undeclared identifiers** (Doom -O0: 207 vs 58 for 9B-v2; Lanternfall -O0: 181 vs 57). The LoRA writes
+    project-style macro/enum names it cannot see (`SHIFT16XYZ`, `ARRLEN`, `QF_ALIVE`, `FL_INUSE`, ...).
+    Cause in the training data: 1864/1983 sampled training targets that use ALL_CAPS names use at least one
+    that is absent from the prompt, because the external-symbol context (decision 2) lists types, globals and
+    callee prototypes but not `#define`s or enum constants. Fine-tuning teaches "emit the project's macro".
+  - **`static` on non-static functions** (74 Doom / 78 Lanternfall "static declaration follows non-static"):
+    29% of training targets start with `static` (Quake ports); the LoRA writes `static` on 56% of Doom and
+    29% of Lanternfall outputs, un-tuned 9B-v2 on 0%. Ghidra's pseudo-C cannot show linkage.
+  Both diagnoses come from test-set outputs; any change to training data or context would be a post-hoc
+  change and must be reported as such (asked Jake before changing anything).
+  Outputs in `runs/game-lora/`, un-tuned Lanternfall in `runs/9b-v2/lanternfall-*` (gitignored).
 
 > **Toolchain changed.** The Doom counts (725 / 640 / 82) and the build verification were done on
 > Ubuntu 24.04 + gcc 13. This machine has gcc 15 (defaults to C23) and clang 21. Re-measured in step 2:

@@ -15,3 +15,4 @@ must be explainable by the author.
 | 2026-11-22 | Claude Code (Opus 5.5) | Step 6: wrote `context.py`, `prompts.py`, `generate.py`, tests; ran vLLM + 9B-v2 on Doom gcc -O0/-O2; scoring robustness fixes |
 | 2026-11-22 | Claude Code (Opus 5.5) | Step 7: wrote the synthetic test game Lanternfall (synth/lanternfall, all 40 files) incl. autoplayer and hash oracle; sanitizer/determinism/coverage checks; `games.py` and `--game` support in splice/roundtrip/score/prompts |
 | 2026-11-22 | Claude Code (Opus 5.5) | Step 8: DW_AT_ranges fix + test; wrote `ports.py`, `trainprep.py`, `pairs.py`, `dedup.py`, `split.py`, tests; built and processed ioq3 + yquake2 |
+| 2026-11-22/23 | Claude Code (Opus 5.5) | Step 9: wrote `train_lora.py` + `configs/lora.yaml`, trained the game LoRA, served it in vLLM, generated + scored Doom/Lanternfall (and un-tuned 9B-v2 on Lanternfall); diagnosed the undeclared-macro and `static` failure modes |
