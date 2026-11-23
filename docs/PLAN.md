@@ -228,6 +228,32 @@ Last updated 2026-11-22. Update this file after every milestone.
   change and must be reported as such (asked Jake before changing anything).
   Outputs in `runs/game-lora/`, un-tuned Lanternfall in `runs/9b-v2/lanternfall-*` (gitignored).
 
+- [x] **Step 9b, fixed variant (2026-11-23, POST-HOC, approved by Jake after seeing step-9 test results).**
+  Changes, applied to every model alike: context v2 = v1 + object/function-like macros and enum
+  constants the function uses (whole enum, or only the used constants if > 2500 chars; macros used by
+  those macros, two levels) -- `context.build(..., version=2)`, `--context 2`. Training targets with
+  `static`/inline keywords stripped from the function head (`pairs --strip-static`). Same LoRA
+  hyperparameters, same 15k-pair size: `data/pairs-v2/` train `7b118a4a…c7f0` (5,785 functions, 18.2M
+  tokens), val `840cbb27…30a0`. Unseen ALL_CAPS names in training targets 94% -> 37% (rest: NULL,
+  comment words, GL/AL constants, #ifdef switches). Test fits: Doom 691/725, 593/640; Lanternfall
+  502/507, 439/450. Val loss 0.206 -> 0.188 (step 800) -> 0.189 final (not comparable to v1: different val
+  prompts/targets). Training ~4 h 10 min, no crashes.
+  Results in `docs/RESULTS.md` (`python -m gamedecomp.results`), compared with un-tuned 9B-v2 given the
+  SAME context v2:
+
+  | | compiles 9B-v2 -> LoRA v2 | asm exact | behavior pass (of covered) | paired pass (both compile) |
+  |---|---|---|---|---|
+  | Doom -O0 | 65.6% -> 73.4% | 21.7% -> 20.8% | 42.3% -> 42.9% | 68.0% vs 66.3% (n=169) |
+  | Doom -O2 | 54.5% -> 67.5% | 20.4% -> 21.2% | 31.8% -> 34.1% | 60.6% vs 53.3% (n=137) |
+  | Lanternfall -O0 | 79.9% -> 88.8% | 28.3% -> 35.1% | 55.4% -> 61.6% | 70.4% vs 68.7% (n=371) |
+  | Lanternfall -O2 | 68.3% -> 84.5% | 25.5% -> 34.2% | 41.1% -> 52.2% | 62.7% vs 62.7% (n=268) |
+
+  Reading: with the context fixed, the game LoRA compiles more often everywhere (+8 to +16 points) and
+  wins clearly on the unseen game (Lanternfall behavior +6 / +11 points, asm exact +7 / +9), barely on Doom.
+  On functions both compile, behavior is equal or slightly worse: the gain is "more outputs build",
+  not "each built output is more correct". Context v2 alone moves un-tuned 9B-v2 by +0-4 compile points.
+  Outputs in `runs/9b-v2-ctx2/`, `runs/game-lora-v2/`, adapter `runs/lora/game-9b-v2-v2/final` (gitignored).
+
 > **Toolchain changed.** The Doom counts (725 / 640 / 82) and the build verification were done on
 > Ubuntu 24.04 + gcc 13. This machine has gcc 15 (defaults to C23) and clang 21. Re-measured in step 2:
 > identical counts, no `-std` pin needed. Report the toolchain used (gcc 15.2, clang 21.1.8).

@@ -49,3 +49,43 @@ Paired, on the 127 replay-covered functions that compile for every model above: 
 ## Fixed variant, post-hoc (context v2: + macros and enum constants; LoRA trained without `static`)
 
 Added after seeing step-9 test results; reported as a post-hoc variant, not the main comparison.
+
+### Doom, gcc -O0 (691 functions)
+
+| system | compiles | asm exact | asm sim | behavior | pass \| compiled |
+|---|---|---|---|---|---|
+| Ghidra | 122/691 (17.7%) | 38/691 (5.5%) | 0.805 / 0.142 | 36/324 (11.1%) | 36/43 (83.7%) |
+| 9B-v2, context v2 | 453/691 (65.6%) | 150/691 (21.7%) | 0.813 / 0.533 | 137/324 (42.3%) | 137/207 (66.2%) |
+| 9B-v2 + game LoRA v2 | 507/691 (73.4%) | 144/691 (20.8%) | 0.813 / 0.596 | 139/324 (42.9%) | 139/227 (61.2%) |
+
+Paired, on the 169 replay-covered functions that compile for every model above: behavior pass 9B-v2, context v2 115/169 (68.0%), 9B-v2 + game LoRA v2 112/169 (66.3%).
+
+### Doom, gcc -O2 (593 functions)
+
+| system | compiles | asm exact | asm sim | behavior | pass \| compiled |
+|---|---|---|---|---|---|
+| Ghidra | 63/593 (10.6%) | 40/593 (6.7%) | 0.833 / 0.089 | 23/302 (7.6%) | 23/27 (85.2%) |
+| 9B-v2, context v2 | 323/593 (54.5%) | 121/593 (20.4%) | 0.705 / 0.384 | 96/302 (31.8%) | 96/167 (57.5%) |
+| 9B-v2 + game LoRA v2 | 400/593 (67.5%) | 126/593 (21.2%) | 0.718 / 0.483 | 103/302 (34.1%) | 103/204 (50.5%) |
+
+Paired, on the 137 replay-covered functions that compile for every model above: behavior pass 9B-v2, context v2 83/137 (60.6%), 9B-v2 + game LoRA v2 73/137 (53.3%).
+
+### Lanternfall, gcc -O0 (502 functions)
+
+| system | compiles | asm exact | asm sim | behavior | pass \| compiled |
+|---|---|---|---|---|---|
+| Ghidra | 95/502 (18.9%) | 21/502 (4.2%) | 0.722 / 0.137 | 79/495 (16.0%) | 79/94 (84.0%) |
+| 9B-v2, context v2 | 401/502 (79.9%) | 142/502 (28.3%) | 0.816 / 0.652 | 274/495 (55.4%) | 274/394 (69.5%) |
+| 9B-v2 + game LoRA v2 | 446/502 (88.8%) | 176/502 (35.1%) | 0.831 / 0.738 | 305/495 (61.6%) | 305/439 (69.5%) |
+
+Paired, on the 371 replay-covered functions that compile for every model above: behavior pass 9B-v2, context v2 261/371 (70.4%), 9B-v2 + game LoRA v2 255/371 (68.7%).
+
+### Lanternfall, gcc -O2 (439 functions)
+
+| system | compiles | asm exact | asm sim | behavior | pass \| compiled |
+|---|---|---|---|---|---|
+| Ghidra | 48/439 (10.9%) | 27/439 (6.2%) | 0.767 / 0.084 | 47/433 (10.9%) | 47/48 (97.9%) |
+| 9B-v2, context v2 | 300/439 (68.3%) | 112/439 (25.5%) | 0.730 / 0.499 | 178/433 (41.1%) | 178/294 (60.5%) |
+| 9B-v2 + game LoRA v2 | 371/439 (84.5%) | 150/439 (34.2%) | 0.728 / 0.615 | 226/433 (52.2%) | 226/365 (61.9%) |
+
+Paired, on the 268 replay-covered functions that compile for every model above: behavior pass 9B-v2, context v2 168/268 (62.7%), 9B-v2 + game LoRA v2 168/268 (62.7%).
