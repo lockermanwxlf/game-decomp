@@ -104,6 +104,34 @@ Last updated 2026-11-22. Update this file after every milestone.
   Outputs in `runs/{ghidra,control}/` (gitignored).
   Runtime: ~2 min per opt level for Ghidra; up to ~10 min when everything compiles (demo replays).
 
+- [x] **Step 6, un-tuned 9B-v2 (2026-11-22).** `LLM4Binary/llm4decompile-9b-v2` @ `8b6d6add` in
+  `models/` (gitignored), vLLM 0.34 server (bf16, max-model-len 4096, ~120k-token KV cache). Greedy,
+  one attempt, `max_tokens = 4096 - prompt_tokens`. ~2.6 min generation per opt level.
+  Prompt (`gamedecomp.prompts`): the exact Ref template; inside it, the external-symbol context
+  (`gamedecomp.context`: types used, globals with their types, callee prototypes, parsed from the
+  original function; no locals/params; types >2500 chars stubbed) as plain C above the renamed
+  pseudo-C. Context median ~200 tokens, p90 ~660. **Length limit:** prompt + target + EOS ≤ 4096 keeps
+  706/725 (-O0) and 612/640 (-O2); 19 / 28 dropped (D_DoomMain, M_Responder, G_BuildTiccmd, ...).
+  Extraction (`generate extract`): the definition with the target's name; none in 8 / 22 outputs.
+
+  Same function sets for both systems (706 at -O0, 612 at -O2):
+
+  | gcc | system | compiles | asm exact | asm sim (compiled / all) | behavior pass / demo-covered |
+  |---|---|---|---|---|---|
+  | -O0 | Ghidra | 122 (17.3%) | 38 (5.4%) | 0.805 / 0.139 | 36/334 (10.8%) |
+  | -O0 | 9B-v2  | 452 (64.0%) | 150 (21.2%) | 0.813 / 0.520 | 127/334 (38.0%) |
+  | -O2 | Ghidra | 63 (10.3%) | 40 (6.5%) | 0.833 / 0.086 | 23/315 (7.3%) |
+  | -O2 | 9B-v2  | 333 (54.4%) | 114 (18.6%) | 0.704 / 0.383 | 93/315 (29.5%) |
+
+  9B-v2 compile errors (-O0 / -O2): bad_member 75/83 (hallucinated struct fields), type_mismatch 60/53,
+  undeclared 58/59, conflicting_types 45/44, no_function 8/22, arity 5/12. Behavior failures among
+  compiled+covered: -O0 83 (47 game-state divergence, 19 frames only, 17 crash/hang), -O2 85 (50/14/21).
+  **Memorization signal (for H3):** 4.6% (-O0) / 4.1% (-O2) of extracted outputs equal Doom's source
+  modulo whitespace and comments; ~10% are ≥0.95 char-similar. Outputs often copy Doom's own formatting.
+  Robustness fixes: demo output decoded with `errors="replace"` (a candidate printed raw bytes and
+  crashed the first run); per-candidate exceptions become `scorer_error` (0 occurred).
+  No bootstrap CIs yet (step 12).
+
 **Known issue for step 8:** `dwarf_funcs._pc_range` ignores `DW_AT_ranges`, used by GCC hot/cold
 split functions at -O2 (10 in the Chocolate Doom binary, none in `src/doom/`). Those get status
 `inlined_only`/`no_code` instead of `out_of_line`. Fix before extracting the training ports.
@@ -135,7 +163,7 @@ Each task lists the evidence that counts as done.
 5. ~~**Ghidra baseline number.**~~ Done. Raw Ghidra pseudo-C spliced in (plus a small header typedef'ing
    Ghidra types like `undefined4`). Report compile rate and demo pass rate for gcc -O0/-O2.
    This is the first real result.
-6. **Un-tuned 9B-v2 number.** vLLM server, exact LLM4Decompile-Ref prompt, external-symbol
+6. ~~**Un-tuned 9B-v2 number.**~~ Done. vLLM server, exact LLM4Decompile-Ref prompt, external-symbol
    context, greedy decoding, same splice-and-score. Doom gcc -O0/-O2 first.
 7. **Synthetic test game.** ≥ 500 functions, deterministic, input replay + per-tick hash.
    Freeze and record its sha256 here: `SHA256 = (not yet)`. Must happen before step 9.

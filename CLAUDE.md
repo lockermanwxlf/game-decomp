@@ -94,9 +94,12 @@ src/gamedecomp/symbols.py     .symtab names -> rename FUN_/DAT_ in pseudo-C   [v
 src/gamedecomp/asm.py         per-function normalized objdump + edit similarity [verified + tests]
 src/gamedecomp/candidates.py  candidate files: ghidra baseline, original control [verified]
 src/gamedecomp/score.py       splice + compile + asm + demo behavior per function [verified + tests]
+src/gamedecomp/context.py     external-symbol context block from original source [verified + tests]
+src/gamedecomp/prompts.py     Ref-template prompts + 4096-token fit filter     [verified + tests]
+src/gamedecomp/generate.py    vLLM client (greedy) + target-function extraction [verified + tests]
 src/gamedecomp/roundtrip.py   splice originals back, require byte-identical binary [verified]
 tests/                        pytest
-data/ runs/                   gitignored outputs
+data/ runs/ models/           gitignored outputs / weights
 ```
 
 ## Data contracts (JSONL, one function per line)

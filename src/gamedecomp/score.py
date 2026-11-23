@@ -9,7 +9,8 @@ Input: candidates JSONL, one {name, decl_file, decl_line, text} per function
   3. if DEMO1-3 execute this function (gcov list): replay them and compare the
      state/frame hash streams to the reference build
      -> behavior: pass | fail | not_covered
-Functions the candidate file lacks are scored as missing (compiles = False).
+Only functions present in the candidates file are scored (length-dropped ones are
+absent); a candidate with text=null is a failure with error_kind = its `reason`.
 
   python -m gamedecomp.score CANDIDATES --joined data/funcs/doom-gcc-O0.joined.jsonl \
       --cc gcc --opt O0 --out runs/ghidra/doom-gcc-O0.jsonl
@@ -34,6 +35,7 @@ PRELUDE = (REPO / "harness" / "ghidra_prelude.h").read_text()
 ERROR_KINDS = [  # (bucket, regex on the first error line); first match wins
     ("conflicting_types", r"conflicting types|redefinition of|previous (definition|declaration)"),
     ("undeclared", r"undeclared|implicit declaration|unknown type name"),
+    ("bad_member", r"has no member named|is a pointer; did you mean|pointer to pointer; did you mean"),
     # gcc >= 14 makes int<->pointer conversions and incompatible pointer types errors by default
     ("type_mismatch", r"incompatible|invalid (operands|type argument|use)|subscripted value|"
                       r"request for member|not a structure|dereferencing|lvalue|cannot convert|"
@@ -58,33 +60,41 @@ def score_shard(i: int, jobs: list[dict], a) -> list[dict]:
     probe = ws.root / "candidate.bin"
     out = []
     for job in jobs:
-        r, text = job["rec"], job["text"]
-        row = {"name": r["name"], "decl_file": r["decl_file"], "compiles": False, "error_kind": None,
-               "error": None, "asm_sim": None, "asm_exact": None, "behavior": None, "divergence": None}
-        if text is None:
-            row.update(error_kind="missing")
-            out.append(row)
-            continue
-        res = ws.replace(r["decl_file"], r["name"], r["decl_line"], text, keep_binary=probe, prefix=PRELUDE)
-        if res.status != "built":
-            row["error_kind"], row["error"] = ("not_found", None) if res.status == "not_found" else classify(res.log)
-            out.append(row)
-            continue
-        row["compiles"] = True
-        got = asm.function_asm(str(probe), r["name"])
-        ref = job["ref_asm"]
-        if got is not None and ref is not None:
-            row["asm_sim"], row["asm_exact"] = asm.similarity(ref, got), ref == got
-        if r["name"] in a.executed:
-            runs = demo_oracle.run_all(probe)
-            divs = {d: demo_oracle.first_divergence(a.ref_streams[d], runs[d]) for d in demo_oracle.DEMOS}
-            bad = {d: v for d, v in divs.items() if v or not runs[d].ok}
-            row["behavior"] = "fail" if bad else "pass"
-            row["divergence"] = bad or None
-        else:
-            row["behavior"] = "not_covered"
-        out.append(row)
+        try:
+            out.append(score_one(ws, probe, job, a))
+        except Exception as e:          # one bad candidate must not lose the whole run
+            out.append({"name": job["rec"]["name"], "decl_file": job["rec"]["decl_file"], "compiles": False,
+                        "error_kind": "scorer_error", "error": f"{type(e).__name__}: {e}"[:500],
+                        "asm_sim": None, "asm_exact": None, "behavior": None, "divergence": None})
     return out
+
+
+def score_one(ws, probe, job, a) -> dict:
+    """Score one candidate. The workspace file is always restored by replace()."""
+    r, text = job["rec"], job["text"]
+    row = {"name": r["name"], "decl_file": r["decl_file"], "compiles": False, "error_kind": None,
+           "error": None, "asm_sim": None, "asm_exact": None, "behavior": None, "divergence": None}
+    if text is None:
+        row.update(error_kind=job["reason"] or "missing")
+        return row
+    res = ws.replace(r["decl_file"], r["name"], r["decl_line"], text, keep_binary=probe, prefix=PRELUDE)
+    if res.status != "built":
+        row["error_kind"], row["error"] = ("not_found", None) if res.status == "not_found" else classify(res.log)
+        return row
+    row["compiles"] = True
+    got = asm.function_asm(str(probe), r["name"])
+    ref = job["ref_asm"]
+    if got is not None and ref is not None:
+        row["asm_sim"], row["asm_exact"] = asm.similarity(ref, got), ref == got
+    if r["name"] in a.executed:
+        runs = demo_oracle.run_all(probe)
+        divs = {d: demo_oracle.first_divergence(a.ref_streams[d], runs[d]) for d in demo_oracle.DEMOS}
+        bad = {d: v for d, v in divs.items() if v or not runs[d].ok}
+        row["behavior"] = "fail" if bad else "pass"
+        row["divergence"] = bad or None
+    else:
+        row["behavior"] = "not_covered"
+    return row
 
 
 def summarize(rows: list[dict], tag: str) -> str:
@@ -126,9 +136,9 @@ def main(argv=None):
     a.ref_streams = demo_oracle.run_all(Path(ref_bin))
     assert all(r.ok for r in a.ref_streams.values()), "reference demo run failed"
 
-    cands = {(c["decl_file"], c["name"]): c["text"] for c in load(a.candidates)}
-    jobs = [{"rec": r, "text": cands.get((r["decl_file"], r["name"])), "ref_asm": asm.function_asm(ref_bin, r["name"])}
-            for r in load(a.joined)]
+    cands = {(c["decl_file"], c["name"]): c for c in load(a.candidates)}
+    jobs = [{"rec": r, "text": c["text"], "reason": c.get("reason"), "ref_asm": asm.function_asm(ref_bin, r["name"])}
+            for r in load(a.joined) if (c := cands.get((r["decl_file"], r["name"]))) is not None]
     shards = [jobs[i::a.workers] for i in range(a.workers)]
     with ProcessPoolExecutor(a.workers) as ex:
         rows = [x for part in ex.map(score_shard, range(a.workers), shards, [a] * a.workers) for x in part]

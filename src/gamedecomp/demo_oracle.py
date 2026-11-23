@@ -44,13 +44,15 @@ def run_demo(binary: Path, demo: str, wad: Path = WAD, timeout: float = 60) -> D
                str(Path(binary).resolve()), "-iwad", str(Path(wad).resolve()), "-timedemo", demo,
                "-noblit", "-nosound", "-nomusic"]
         try:
-            p = subprocess.run(cmd, cwd=tmp, env=env, capture_output=True, text=True, timeout=timeout)
+            # a broken candidate can print arbitrary bytes, so never fail on decoding
+            p = subprocess.run(cmd, cwd=tmp, env=env, capture_output=True, text=True, errors="replace",
+                               timeout=timeout)
             log = p.stdout + p.stderr
             # timedemo ends by calling I_Error with its timing report, so exit status is 255
             ok = "gametics in" in log
-        except subprocess.TimeoutExpired as e:
+        except subprocess.TimeoutExpired:
             log, ok = f"timeout after {timeout}s", False
-        lines = out.read_text().splitlines() if out.exists() else []
+        lines = out.read_text(errors="replace").splitlines() if out.exists() else []
     return DemoRun(demo, ok, lines, log[-2000:])
 
 
