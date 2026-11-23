@@ -43,6 +43,7 @@ def main(argv=None):
     ap.add_argument("--binary", required=True, help="unstripped build, for symbol names")
     ap.add_argument("--game", default="chocolate-doom")
     ap.add_argument("--tokenizer", default=TOKENIZER)
+    ap.add_argument("--context", type=int, default=1, choices=[1, 2], help="context version (context.py)")
     ap.add_argument("--out", required=True)
     a = ap.parse_args(argv)
 
@@ -53,7 +54,7 @@ def main(argv=None):
     rows = []
     for r in load(a.joined):
         pseudo, _, _ = rename(clean(r["pseudo_c"]), GHIDRA_IMAGE_BASE, syms, r["offset"], r["name"])
-        ctx = context.build(r, index)
+        ctx = context.build(r, index, a.context)
         prompt = make_prompt(ctx, pseudo)
         n_prompt = len(tok(prompt).input_ids)                                   # includes BOS
         n_target = len(tok(r["source"], add_special_tokens=False).input_ids) + 1  # + EOS

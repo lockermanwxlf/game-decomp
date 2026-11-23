@@ -53,13 +53,16 @@ def main(argv=None):
     ap.add_argument("ports", nargs="+")
     ap.add_argument("--n", type=int, default=15000)
     ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--dir", default=str(PAIRS), help="pairs directory (data/pairs-v2 for the fixed variant)")
+    ap.add_argument("--dedup", default=str(PAIRS / "dedup.json"), help="keep list from dedup.py (function keys)")
     a = ap.parse_args(argv)
+    pairs = Path(a.dir)
 
-    keep = set(json.loads((PAIRS / "dedup.json").read_text())["keep"])
+    keep = set(json.loads(Path(a.dedup).read_text())["keep"])
     by_opt, val, dropped = defaultdict(list), [], Counter()
     for p in a.ports:
         for opt in OPTS:
-            f = PAIRS / f"{p}-gcc-{opt}.jsonl"
+            f = pairs / f"{p}-gcc-{opt}.jsonl"
             if not f.exists():
                 continue
             for r in load(f):
@@ -85,7 +88,7 @@ def main(argv=None):
     rng.shuffle(train)
 
     for name, rows in (("train", train), ("val", val)):
-        with open(PAIRS / f"{name}.jsonl", "w") as f:
+        with open(pairs / f"{name}.jsonl", "w") as f:
             for r in rows:
                 f.write(json.dumps(r) + "\n")
     stats = {
@@ -97,7 +100,7 @@ def main(argv=None):
         "dropped": dict(dropped),
         "train_tokens": sum(r["prompt_tokens"] + r["target_tokens"] for r in train),
     }
-    (PAIRS / "split_stats.json").write_text(json.dumps(stats, indent=1))
+    (pairs / "split_stats.json").write_text(json.dumps(stats, indent=1))
     print(json.dumps(stats, indent=1))
 
 

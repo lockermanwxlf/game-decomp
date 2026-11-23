@@ -41,3 +41,22 @@ def test_extract_target_definition_only():
     out = '#include <stdio.h>\nstatic int h(int x) { return x; }\nint P_Thing(int a)\n{\n  return h(a);\n}\nint main(void) { return 0; }\n'
     assert extract_function(out, "P_Thing") == "int P_Thing(int a)\n{\n  return h(a);\n}"
     assert extract_function("int other(void) { return 1; }", "P_Thing") is None
+
+
+def test_context_v2_adds_macros_and_used_enum_constants(tmp_path):
+    (tmp_path / "src").mkdir()
+    big = ",\n".join(f"    S_X{i}" for i in range(400))
+    (tmp_path / "src" / "defs.h").write_text(
+        "#define FRACBITS 16\n#define FRACUNIT (1<<FRACBITS)\n#define UNUSED_M 3\n"
+        "typedef enum { BT_ATTACK = 1, BT_USE = 2 } buttons_t;\n"
+        f"typedef enum {{\n{big}\n}} statenum_t;\nvoid P_Set(int s);\n")
+    fn = "int f(int b)\n{\n    if (b & BT_USE) P_Set(S_X7);\n    return FRACUNIT;\n}\n"
+    (tmp_path / "src" / "f.c").write_text('#include "defs.h"\n' + fn)
+    idx = context.Index(tmp_path, dirs=["src"])
+    rec = {"name": "f", "decl_file": "src/f.c", "source": fn}
+    v1, v2 = context.build(rec, idx), context.build(rec, idx, version=2)
+    assert "FRACUNIT" not in v1 and "BT_USE" not in v1
+    assert "#define FRACUNIT (1<<FRACBITS)" in v2 and "#define FRACBITS 16" in v2   # macro inside macro
+    assert "UNUSED_M" not in v2
+    assert "BT_ATTACK = 1, BT_USE = 2" in v2                                         # short enum whole
+    assert "/* 400 members, used: */ S_X7 }" in v2 and "S_X8" not in v2              # long enum: used only
