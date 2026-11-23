@@ -7,7 +7,7 @@ The template is LLM4Decompile-Ref's, byte for byte. The external-symbol context
 (gamedecomp.context) is plain C placed above the pseudo-C inside the template;
 pseudo_c is Ghidra's output, cleaned and with placeholders renamed (symbols.py).
 
-Length limit: a function is kept iff prompt tokens (with BOS) + target source
+Length limit: a function is kept iff prompt tokens + target source
 tokens + EOS <= 4096, so the same rule works for training pairs. Dropped
 functions are written with fits=false and counted.
 
@@ -56,7 +56,7 @@ def main(argv=None):
         pseudo, _, _ = rename(clean(r["pseudo_c"]), GHIDRA_IMAGE_BASE, syms, r["offset"], r["name"])
         ctx = context.build(r, index, a.context)
         prompt = make_prompt(ctx, pseudo)
-        n_prompt = len(tok(prompt).input_ids)                                   # includes BOS
+        n_prompt = len(tok(prompt).input_ids)                                   # tokenizer adds no BOS
         n_target = len(tok(r["source"], add_special_tokens=False).input_ids) + 1  # + EOS
         rows.append({"name": r["name"], "decl_file": r["decl_file"], "decl_line": r["decl_line"],
                      "prompt": prompt, "context_tokens": len(tok(ctx, add_special_tokens=False).input_ids),

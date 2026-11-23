@@ -1,6 +1,6 @@
 """Train a LoRA adapter on prompt -> source pairs (configs/lora.yaml, same for every adapter).
 
-Each example is BOS + prompt + target + EOS, exactly what the model sees at test
+Each example is prompt + target + EOS, exactly what the model sees at test
 time followed by the answer. Loss is computed on the target and EOS only (prompt
 labels are -100). Adapter checkpoints every `save_steps`; rerunning the same
 command resumes from the newest one.
@@ -24,7 +24,7 @@ from gamedecomp.join import load
 
 
 def encode(tok, prompt: str, target: str, max_tokens: int) -> dict | None:
-    p = tok(prompt).input_ids                                   # starts with BOS
+    p = tok(prompt).input_ids                                   # as vLLM tokenizes it (this tokenizer adds no BOS)
     t = tok(target, add_special_tokens=False).input_ids + [tok.eos_token_id]
     if len(p) + len(t) > max_tokens:
         return None
