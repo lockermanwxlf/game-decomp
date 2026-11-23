@@ -45,3 +45,28 @@ def test_extract(tmp_path, opt):
         assert recs["square"]["status"] == "out_of_line"
     else:
         assert recs["square"]["status"] == "inlined_only"
+
+
+@pytest.mark.skipif(shutil.which("gcc") is None, reason="gcc not installed")
+def test_hot_cold_split_uses_entry_range(tmp_path):
+    """gcc -O2 moves unlikely paths to f.cold; DWARF then uses DW_AT_ranges."""
+    src_dir = tmp_path / "src"
+    src_dir.mkdir()
+    (src_dir / "prog.c").write_text(
+        "#include <stdio.h>\n#include <stdlib.h>\n"
+        "__attribute__((cold, noinline)) static void fail(int x) { fprintf(stderr, \"bad %d\\n\", x); exit(1); }\n"
+        "int check(int x)\n{\n    int i, s = 0;\n    for (i = 0; i < x; i++) s += i * x;\n"
+        "    if (x < 0) fail(x);\n    if (s == 12345) { fprintf(stderr, \"odd\\n\"); abort(); }\n"
+        "    return s + 1;\n}\n"
+        "int main(int argc, char **argv) { (void)argv; return check(argc) == 1 ? 0 : 1; }\n")
+    binary = tmp_path / "prog"
+    subprocess.run(["gcc", "-O2", "-g", "-o", str(binary), str(src_dir / "prog.c")], check=True)
+    syms = subprocess.run(["nm", str(binary)], capture_output=True, text=True).stdout
+    if "check.cold" not in syms:
+        pytest.skip("compiler did not split check() into hot/cold parts")
+    out = tmp_path / "funcs.jsonl"
+    dwarf_funcs.main([str(binary), "--src-root", str(src_dir), "--out", str(out)])
+    rec = {r["name"]: r for r in map(json.loads, out.read_text().splitlines())}["check"]
+    assert rec["status"] == "out_of_line"
+    entry = int([l for l in syms.splitlines() if l.endswith(" check")][0].split()[0], 16)
+    assert rec["ranges"][0][0] == entry      # load base is 0 for this PIE

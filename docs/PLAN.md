@@ -160,9 +160,32 @@ Last updated 2026-11-22. Update this file after every milestone.
   - Test scope = whole program, including the autoplayer and the 8 oracle hash functions (lf_hash.c);
     analysis can exclude lf_hash.c if wanted (still ≥495 functions).
 
-**Known issue for step 8:** `dwarf_funcs._pc_range` ignores `DW_AT_ranges`, used by GCC hot/cold
-split functions at -O2 (10 in the Chocolate Doom binary, none in `src/doom/`). Those get status
-`inlined_only`/`no_code` instead of `out_of_line`. Fix before extracting the training ports.
+- [x] **Step 8, training data (2026-11-22).** gcc -O0..-O3 builds of ioq3 (client, GL1/GL2 renderers,
+  baseq3 cgame/qagame/ui) and yquake2 (client, game, GL1/GL3/soft renderers) via `gamedecomp.ports`
+  (CMAKE_BUILD_TYPE=None, project's fixed flags; system libs instead of ioq3's bundled codecs;
+  third-party paths excluded: thirdparty/, glad/, curl/, unzip/, stb). One binary per body of code
+  (no missionpack/dedicated-server/GLES duplicates). 44 binaries; all builds 40 s.
+  - `gamedecomp.trainprep`: DWARF + Ghidra + join for every binary. **Join ≥ 99.2% on all 44**
+    (ioq3 100% everywhere; yquake2 99.2–100% at -O2/-O3); 9 decompile failures in total.
+    `data/train/join_report.tsv`. Ghidra wall time ~50 min with 6 parallel jobs.
+  - Fixed the known DW_AT_ranges issue first: hot/cold-split functions now use their entry range
+    (test added). Doom's `src/doom/` joined sets are unchanged by it.
+  - `gamedecomp.pairs`: one pair per (port, opt, source function), prompt built exactly like the test
+    prompts. 22,135 pairs, of which 20,020 fit 4096 tokens. Median prompt ~680 tokens, target ~160.
+    Context lookup now prefers the declaration nearest the function's directory (ioq3 has duplicate
+    names across renderers/modules); Doom test prompts are byte-identical under the new rule.
+  - **Near-dup check (`gamedecomp.dedup`, MinHash 128 perms, 5-token shingles):** 8,111 training
+    functions vs. 1,232 test functions (Doom src/doom + Lanternfall): **0 near-duplicates at J ≥ 0.8**,
+    and still 0 at J ≥ 0.5. Within train: 325 clusters (27 span both ports), 399 functions dropped,
+    7,712 kept.
+  - **Final set (`gamedecomp.split`):** split by function (5% val by stable hash), train subsampled
+    evenly over opt levels: **15,000 pairs** (O0 4,062 / O1 4,062 / O2 3,648 / O3 3,228; ioq3 7,538 /
+    yquake2 7,462), 5,853 unique functions, 17.5M tokens. Val: 1,017 pairs, 390 functions.
+    Dropped: 1,098 dedup, 2,019 too long. sha256 train.jsonl `e0f9b063…49dc3`,
+    val.jsonl `9b6eb769…7b45` (files gitignored; regenerate with the commands above).
+  - Limitation: a forward typedef (`typedef struct edict_s edict_t;`) does not pull in the struct body;
+    very large structs would be stubbed by the 2500-char cap anyway. Same rule for train and test.
+  - quakespasm/C++ ports not needed for 10–20k pairs; available if more data is wanted.
 
 > **Toolchain changed.** The Doom counts (725 / 640 / 82) and the build verification were done on
 > Ubuntu 24.04 + gcc 13. This machine has gcc 15 (defaults to C23) and clang 21. Re-measured in step 2:
@@ -196,7 +219,7 @@ Each task lists the evidence that counts as done.
 7. ~~**Synthetic test game.**~~ Done, frozen. ≥ 500 functions, deterministic, input replay + per-tick hash.
    Freeze and record its sha256 here: `SHA256 = 2788a4cd72d5152702a91099276e562a54931c81b0e08ad67f5b7d969d6851cd` (frozen 2026-11-22, before any training;
    `bash scripts/synth_sha256.sh`, guarded by `tests/test_synth_frozen.py`). Must happen before step 9.
-8. **Training data.** Build all train ports at -O0..-O3 (gcc first; clang if time), DWARF extract,
+8. ~~**Training data.**~~ Done. Build all train ports at -O0..-O3 (gcc first; clang if time), DWARF extract,
    Ghidra export, build pairs, MinHash near-dup within train and train↔test, subsample 10–20k pairs.
    Start with ioq3 + yquake2 (C, cmake/make, least friction); add C++ ports after.
 9. **Game LoRA on 9B-v2** (QLoRA, PEFT + TRL). Score on both test sets.

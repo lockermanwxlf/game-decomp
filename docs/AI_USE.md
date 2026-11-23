@@ -14,3 +14,4 @@ must be explainable by the author.
 | 2026-11-22 | Claude Code (Opus 5.5) | Step 5: wrote `symbols.py`, `asm.py`, `score.py`, `candidates.py`, `ghidra_prelude.h`, tests; ran Ghidra baseline + original-source control |
 | 2026-11-22 | Claude Code (Opus 5.5) | Step 6: wrote `context.py`, `prompts.py`, `generate.py`, tests; ran vLLM + 9B-v2 on Doom gcc -O0/-O2; scoring robustness fixes |
 | 2026-11-22 | Claude Code (Opus 5.5) | Step 7: wrote the synthetic test game Lanternfall (synth/lanternfall, all 40 files) incl. autoplayer and hash oracle; sanitizer/determinism/coverage checks; `games.py` and `--game` support in splice/roundtrip/score/prompts |
+| 2026-11-22 | Claude Code (Opus 5.5) | Step 8: DW_AT_ranges fix + test; wrote `ports.py`, `trainprep.py`, `pairs.py`, `dedup.py`, `split.py`, tests; built and processed ioq3 + yquake2 |

@@ -104,7 +104,10 @@ class Index:
     def __init__(self, src_root: str | Path, dirs=DOOM_DIRS):
         self.root = Path(src_root)
         self.names: dict[str, list[Decl]] = {}
-        files = sorted(p for d in dirs for p in (self.root / d).glob("*.[ch]"))
+        # "dir/**" indexes a whole subtree (training ports); plain "dir" only that directory
+        files = sorted(p for d in dirs
+                       for p in ((self.root / d[:-3]).rglob("*.[ch]") if d.endswith("/**")
+                                 else (self.root / d).glob("*.[ch]")))
         for path in sorted(files, key=lambda p: p.suffix != ".h"):       # headers first
             self._index_file(path)
 
@@ -161,10 +164,21 @@ class Index:
                 self._add(name, Decl("var", rel, f"{s} {dtext};"))
 
     def lookup(self, name: str, own_file: str) -> Decl | None:
+        """Own file first, then the declaration whose directory shares the most path
+        components with the function's (e.g. renderergl1 vs renderergl2 in ioq3),
+        then headers before .c files; remaining ties keep index order."""
         cands = self.names.get(name)
         if not cands:
             return None
-        return min(cands, key=lambda d: (d.file != own_file, not d.file.endswith(".h")))
+        own_dir = Path(own_file).parent.parts
+        def shared(d):
+            n = 0
+            for a, b in zip(Path(d.file).parent.parts, own_dir):
+                if a != b:
+                    break
+                n += 1
+            return n
+        return min(cands, key=lambda d: (d.file != own_file, -shared(d), not d.file.endswith(".h")))
 
 
 def _text_slice(src: bytes, a: int, b: int) -> str:

@@ -82,14 +82,35 @@ def _resolve(die, attr):
     return None, None
 
 
-def _pc_range(die):
+def _pc_range(die, dwarf=None):
+    """(low, high) of the function's entry part.
+
+    Usually low_pc/high_pc. GCC -O2 hot/cold splitting instead gives DW_AT_ranges:
+    the first entry holds the entry point, later ones are `.cold` fragments,
+    which are not separate source functions, so only the first is used.
+    """
     lo = die.attributes.get("DW_AT_low_pc")
     hi = die.attributes.get("DW_AT_high_pc")
-    if lo is None or hi is None:
+    if lo is not None and hi is not None:
+        lo_v = lo.value
+        hi_v = hi.value if hi.form == "DW_FORM_addr" else lo_v + hi.value
+        return lo_v, hi_v
+    rng = die.attributes.get("DW_AT_ranges")
+    if rng is None or dwarf is None:
         return None
-    lo_v = lo.value
-    hi_v = hi.value if hi.form == "DW_FORM_addr" else lo_v + hi.value
-    return lo_v, hi_v
+    lists = dwarf.range_lists()
+    if lists is None:
+        return None
+    cu_lo = die.cu.get_top_DIE().attributes.get("DW_AT_low_pc")
+    base = cu_lo.value if cu_lo is not None else 0
+    for e in lists.get_range_list_at_offset(rng.value, cu=die.cu):
+        if hasattr(e, "base_address"):          # BaseAddressEntry changes the base
+            base = e.base_address
+            continue
+        if e.is_absolute:
+            return e.begin_offset, e.end_offset
+        return base + e.begin_offset, base + e.end_offset
+    return None
 
 
 def extract(binary: str, src_root: str) -> list[Func]:
@@ -123,7 +144,7 @@ def extract(binary: str, src_root: str) -> list[Func]:
                 if die.tag == "DW_TAG_inlined_subroutine":
                     f.inlined_sites += 1
                     continue
-                rng = _pc_range(die)
+                rng = _pc_range(die, dwarf)
                 if rng and rng[1] > rng[0]:
                     span = (rng[0] - base, rng[1] - base)
                     if span not in f.ranges:
