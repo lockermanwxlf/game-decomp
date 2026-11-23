@@ -6,14 +6,15 @@ Input: candidates JSONL, one {name, decl_file, decl_line, text} per function
      -> compiles, error_kind (first compiler/linker error, bucketed)
   2. normalized disassembly of the function vs. the reference build
      -> asm_sim (instruction edit similarity), asm_exact
-  3. if DEMO1-3 execute this function (gcov list): replay them and compare the
-     state/frame hash streams to the reference build
+  3. if the game's replays execute this function (gcov list): replay them and
+     compare the hash streams to the reference build (games.py: Doom demos or
+     Lanternfall scenarios)
      -> behavior: pass | fail | not_covered
 Only functions present in the candidates file are scored (length-dropped ones are
 absent); a candidate with text=null is a failure with error_kind = its `reason`.
 
   python -m gamedecomp.score CANDIDATES --joined data/funcs/doom-gcc-O0.joined.jsonl \
-      --cc gcc --opt O0 --out runs/ghidra/doom-gcc-O0.jsonl
+      --game chocolate-doom --cc gcc --opt O0 --out runs/ghidra/doom-gcc-O0.jsonl
 """
 from __future__ import annotations
 
@@ -25,7 +26,7 @@ from collections import Counter
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
-from gamedecomp import asm, demo_oracle
+from gamedecomp import asm, demo_oracle, games
 from gamedecomp.join import load
 from gamedecomp.splice import Workspace
 
@@ -55,7 +56,7 @@ def classify(log: str) -> tuple[str, str]:
 
 
 def score_shard(i: int, jobs: list[dict], a) -> list[dict]:
-    ws = Workspace(Path(a.work) / f"{a.tag}-{i}", a.src_root, a.cc, a.opt)
+    ws = Workspace(Path(a.work) / f"{a.tag}-{i}", games.get(a.game), a.cc, a.opt)
     ws.setup()
     probe = ws.root / "candidate.bin"
     out = []
@@ -87,8 +88,8 @@ def score_one(ws, probe, job, a) -> dict:
     if got is not None and ref is not None:
         row["asm_sim"], row["asm_exact"] = asm.similarity(ref, got), ref == got
     if r["name"] in a.executed:
-        runs = demo_oracle.run_all(probe)
-        divs = {d: demo_oracle.first_divergence(a.ref_streams[d], runs[d]) for d in demo_oracle.DEMOS}
+        runs = ws.game.run_all(probe)
+        divs = {d: demo_oracle.first_divergence(a.ref_streams[d], runs[d]) for d in ws.game.oracle_runs}
         bad = {d: v for d, v in divs.items() if v or not runs[d].ok}
         row["behavior"] = "fail" if bad else "pass"
         row["divergence"] = bad or None
@@ -121,19 +122,20 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("candidates")
     ap.add_argument("--joined", required=True)
-    ap.add_argument("--src-root", default="data/src/chocolate-doom")
+    ap.add_argument("--game", default="chocolate-doom")
     ap.add_argument("--cc", required=True)
     ap.add_argument("--opt", required=True)
-    ap.add_argument("--executed", default="data/funcs/doom-demo-executed.json")
+    ap.add_argument("--executed", help="gcov list of replay-executed functions (default: the game's)")
     ap.add_argument("--workers", type=int, default=8)
     ap.add_argument("--work", default="data/work")
     ap.add_argument("--out", required=True)
     a = ap.parse_args(argv)
-    a.tag = f"{Path(a.src_root).name}-{a.cc}-{a.opt}"
-    a.executed = set(json.load(open(a.executed)))
+    game = games.get(a.game)
+    a.tag = f"{game.name}-{a.cc}-{a.opt}"
+    a.executed = set(json.load(open(a.executed or game.executed)))
 
-    ref_bin = f"data/builds/{Path(a.src_root).name}/{a.cc}-{a.opt}/chocolate-doom"
-    a.ref_streams = demo_oracle.run_all(Path(ref_bin))
+    ref_bin = f"data/builds/{game.name}/{a.cc}-{a.opt}/{game.binary}"
+    a.ref_streams = game.run_all(Path(ref_bin))
     assert all(r.ok for r in a.ref_streams.values()), "reference demo run failed"
 
     cands = {(c["decl_file"], c["name"]): c for c in load(a.candidates)}

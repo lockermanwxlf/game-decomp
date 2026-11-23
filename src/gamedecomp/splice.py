@@ -1,7 +1,7 @@
 """Splice a function definition into a private copy of a game's source and rebuild.
 
-A Workspace is a copy of the source tree plus its own CMake/Ninja build dir,
-configured by doom_build (the same code that makes the reference builds). `replace()` swaps one
+A Workspace is a copy of a game's source tree plus its build dir, built by the
+game's adapter in games.py (the same code that makes the reference builds). `replace()` swaps one
 function definition (found by name + decl_line with the same tree-sitter logic
 dwarf_funcs uses), rebuilds incrementally, records the result, and always
 restores the original file.
@@ -17,6 +17,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from gamedecomp import doom_build
+from gamedecomp.games import Game, copy_tree
 from gamedecomp.dwarf_funcs import _defs_in_bytes, find_def
 
 def splice_text(src: bytes, path: str, name: str, decl_line: int, new_text: str,
@@ -53,20 +54,19 @@ class SpliceResult:
 
 
 class Workspace:
-    def __init__(self, root: str | Path, src_root: str | Path, cc: str, opt: str,
-                 binary: str = "src/chocolate-doom"):
-        self.root, self.src_root = Path(root), Path(src_root)
-        self.src, self.build_dir = self.root / "src", self.root / "build"
+    def __init__(self, root: str | Path, game: Game, cc: str, opt: str):
+        self.root, self.game = Path(root), game
+        self.src = self.root / "src"
+        self.build_dir = game.build_dir(self.root)
         self.cc, self.opt = cc, opt
-        self.binary = self.build_dir / binary
+        self.binary = game.binary_path(self.build_dir)
         self.env = doom_build.clean_env()
 
     def setup(self) -> str:
         """Copy sources and configure if needed, build, return the baseline stripped hash."""
         if not self.src.exists():
-            shutil.copytree(self.src_root, self.src, ignore=shutil.ignore_patterns(".git"))
-        if not (self.build_dir / "build.ninja").exists():
-            doom_build.configure(self.src, self.build_dir, self.cc, self.opt, self.env)
+            copy_tree(self.game, self.src)
+        self.game.configure(self.src, self.build_dir, self.cc, self.opt, self.env)
         ok, log = self.build()
         if not ok:
             raise RuntimeError(f"baseline build failed in {self.root}:\n{log[-2000:]}")
@@ -74,7 +74,7 @@ class Workspace:
         return self.baseline
 
     def build(self) -> tuple[bool, str]:
-        return doom_build.build(self.build_dir, self.env, jobs=1)
+        return self.game.build(self.src, self.build_dir, self.cc, self.opt, self.env, jobs=1)
 
     def replace(self, rel_file: str, name: str, decl_line: int, new_text: str,
                 keep_binary: Path | None = None, prefix: str = "") -> SpliceResult:

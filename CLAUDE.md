@@ -86,6 +86,7 @@ src/gamedecomp/count_funcs.py tree-sitter function counter                [verif
 src/gamedecomp/eh_frame.py    .eh_frame FDE starts -> Ghidra function seeds [verified + tests]
 src/gamedecomp/join.py        DWARF <-> Ghidra join on offset, join-rate report [verified + tests]
 src/gamedecomp/doom_build.py  Doom configure/build: flags + oracle link    [verified]
+src/gamedecomp/games.py       per-game build + oracle adapters (doom, lanternfall) [verified]
 src/gamedecomp/splice.py      Workspace: copy tree, replace one function, rebuild [verified + tests]
 src/gamedecomp/demo_oracle.py replay DEMO1-3 headless, per-tic hash streams [verified + tests]
 harness/doom/statehash.c      --wrap'd G_Ticker/I_FinishUpdate state+frame hashes [verified]
@@ -98,7 +99,9 @@ src/gamedecomp/context.py     external-symbol context block from original source
 src/gamedecomp/prompts.py     Ref-template prompts + 4096-token fit filter     [verified + tests]
 src/gamedecomp/generate.py    vLLM client (greedy) + target-function extraction [verified + tests]
 src/gamedecomp/roundtrip.py   splice originals back, require byte-identical binary [verified]
-tests/                        pytest
+synth/lanternfall/            synthetic test game, FROZEN (sha256 in PLAN.md)  [verified]
+scripts/synth_sha256.sh       freeze hash of synth/lanternfall
+tests/                        pytest (test_synth_frozen.py guards the freeze)
 data/ runs/ models/           gitignored outputs / weights
 ```
 

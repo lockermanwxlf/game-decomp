@@ -11,7 +11,7 @@ Length limit: a function is kept iff prompt tokens (with BOS) + target source
 tokens + EOS <= 4096, so the same rule works for training pairs. Dropped
 functions are written with fits=false and counted.
 
-  python -m gamedecomp.prompts --joined data/funcs/doom-gcc-O0.joined.jsonl \
+  python -m gamedecomp.prompts --game chocolate-doom --joined data/funcs/doom-gcc-O0.joined.jsonl \
       --binary data/builds/chocolate-doom/gcc-O0/chocolate-doom --out runs/prompts/doom-gcc-O0.jsonl
 """
 from __future__ import annotations
@@ -20,7 +20,7 @@ import argparse
 import json
 from pathlib import Path
 
-from gamedecomp import context
+from gamedecomp import context, games
 from gamedecomp.candidates import GHIDRA_IMAGE_BASE
 from gamedecomp.join import load
 from gamedecomp.symbols import clean, rename, symtab
@@ -41,13 +41,14 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--joined", required=True)
     ap.add_argument("--binary", required=True, help="unstripped build, for symbol names")
-    ap.add_argument("--src-root", default="data/src/chocolate-doom")
+    ap.add_argument("--game", default="chocolate-doom")
     ap.add_argument("--tokenizer", default=TOKENIZER)
     ap.add_argument("--out", required=True)
     a = ap.parse_args(argv)
 
     tok = AutoTokenizer.from_pretrained(a.tokenizer)
-    index = context.Index(a.src_root)
+    game = games.get(a.game)
+    index = context.Index(game.src, dirs=game.context_dirs)
     syms = symtab(a.binary)
     rows = []
     for r in load(a.joined):

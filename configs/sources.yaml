@@ -23,6 +23,19 @@ games:
       Keep ALL of them out of training. DWARF check: 725 Doom functions have
       machine code at -O0, 640 at -O2 (82 fully inlined) with gcc 13.
 
+  - name: lanternfall
+    repo: (in-repo) synth/lanternfall
+    commit: frozen, see docs/PLAN.md (scripts/synth_sha256.sh)
+    role: test
+    lang: c
+    test_scope: whole program (40 files, ~10.8k lines, C89 style, gnu99)
+    build: make (gamedecomp.games)
+    notes: >
+      Synthetic test game written fresh for this project with AI assistance.
+      Deterministic; oracle = its own per-tick state/frame/audio hashes over 5
+      autoplayer scenarios. 507 functions with machine code at gcc -O0, 450 at
+      -O2 (55 fully inlined); the scenarios execute ~99% of them.
+
   # ---------- train ----------
   - name: quakespasm
     repo: sezero/quakespasm

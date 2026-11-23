@@ -132,6 +132,32 @@ Last updated 2026-11-22. Update this file after every milestone.
   crashed the first run); per-candidate exceptions become `scorer_error` (0 occurred).
   No bootstrap CIs yet (step 12).
 
+- [x] **Step 7, synthetic test game "Lanternfall" (2026-11-22). FROZEN: sha256 `2788a4cd72d5152702a91099276e562a54931c81b0e08ad67f5b7d969d6851cd`.**
+  `synth/lanternfall/`: 40 files, ~10.8k lines, original top-down colony-defense game (keep lamps lit,
+  light-fearing "gloom" creatures attack at night). C89 style (globals, 16.16 fixed point, integer-only
+  math incl. sine/atan tables, long switch-heavy functions), gnu99, no external libraries, headless
+  320x200 software renderer + 8 kHz synthesized audio. Written with AI assistance (see AI_USE.md).
+  - **Size:** 507 functions with machine code at gcc -O0 (436 with ≥5 lines); 450 at -O2 + 55 fully
+    inlined. Ghidra join 507/507 and 450/450. Round-trip 100% at both levels.
+  - **Oracle built in:** `lanternfall --scenario N --hash FILE` writes per-tick T (state), F (frame +
+    palette) and A (audio) FNV-1a hashes. Five scenarios (seeds/difficulty/map style/script/weather),
+    input from a deterministic closed-loop autoplayer with its own RNG; scripted menu tours cover
+    crafting, options, save/load, quit-to-title, shop, upgrades, victory→restart. ~12 s for all five.
+  - **Coverage:** the five scenarios execute **500/507 (98.6%)** of -O0 test functions, 444/450 at -O2
+    (Doom demos: ~50%).
+  - **Determinism:** identical streams across reruns, gcc vs clang, -O0..-O3, and an ASan+UBSan build;
+    sanitizers clean. Two issues fixed before freezing: negative left shifts (UB) in `INT2FIX`, and
+    unspecified argument evaluation order (two RNG draws in one call, gcc≠clang).
+  - **Oracle checks (gcc -O2):** 0/24 behavior-neutral size-changing splices change any stream;
+    6/8 deliberately broken functions caught (frames, audio or state, within a few hundred ticks);
+    the 2 misses are tie-break tweaks with no effect in these runs.
+  - **Pipeline is game-generic now:** `gamedecomp.games` (build kind, binary, scope, context dirs,
+    oracle runs); `splice`, `roundtrip`, `score`, `prompts` take `--game`. Doom round-trip re-verified.
+  - Scorer control found one clash, fixed before freezing: a file-scope array named `code` collided with
+    the prelude's Ghidra `code` typedef (renamed `program`; locals named like Ghidra types are fine).
+  - Test scope = whole program, including the autoplayer and the 8 oracle hash functions (lf_hash.c);
+    analysis can exclude lf_hash.c if wanted (still ≥495 functions).
+
 **Known issue for step 8:** `dwarf_funcs._pc_range` ignores `DW_AT_ranges`, used by GCC hot/cold
 split functions at -O2 (10 in the Chocolate Doom binary, none in `src/doom/`). Those get status
 `inlined_only`/`no_code` instead of `out_of_line`. Fix before extracting the training ports.
@@ -165,8 +191,9 @@ Each task lists the evidence that counts as done.
    This is the first real result.
 6. ~~**Un-tuned 9B-v2 number.**~~ Done. vLLM server, exact LLM4Decompile-Ref prompt, external-symbol
    context, greedy decoding, same splice-and-score. Doom gcc -O0/-O2 first.
-7. **Synthetic test game.** ≥ 500 functions, deterministic, input replay + per-tick hash.
-   Freeze and record its sha256 here: `SHA256 = (not yet)`. Must happen before step 9.
+7. ~~**Synthetic test game.**~~ Done, frozen. ≥ 500 functions, deterministic, input replay + per-tick hash.
+   Freeze and record its sha256 here: `SHA256 = 2788a4cd72d5152702a91099276e562a54931c81b0e08ad67f5b7d969d6851cd` (frozen 2026-11-22, before any training;
+   `bash scripts/synth_sha256.sh`, guarded by `tests/test_synth_frozen.py`). Must happen before step 9.
 8. **Training data.** Build all train ports at -O0..-O3 (gcc first; clang if time), DWARF extract,
    Ghidra export, build pairs, MinHash near-dup within train and train↔test, subsample 10–20k pairs.
    Start with ioq3 + yquake2 (C, cmake/make, least friction); add C++ ports after.

@@ -4,7 +4,7 @@ If the splice tool is correct, the stripped binary must be byte-identical to the
 workspace's baseline build (identical bytes => identical behavior). Functions that
 fail are excluded from the test set and counted.
 
-  python -m gamedecomp.roundtrip data/funcs/doom-gcc-O0.joined.jsonl \
+  python -m gamedecomp.roundtrip data/funcs/doom-gcc-O0.joined.jsonl --game chocolate-doom \
       --cc gcc --opt O0 --workers 8 --out data/roundtrip/doom-gcc-O0.jsonl
 
 status: identical | binary_differs | compile_error | not_found
@@ -17,12 +17,13 @@ from collections import Counter
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
+from gamedecomp import games
 from gamedecomp.join import load
 from gamedecomp.splice import Workspace
 
 
 def run_shard(i: int, recs: list[dict], a) -> list[dict]:
-    ws = Workspace(Path(a.work) / f"{a.tag}-{i}", a.src_root, a.cc, a.opt)
+    ws = Workspace(Path(a.work) / f"{a.tag}-{i}", games.get(a.game), a.cc, a.opt)
     baseline = ws.setup()
     out = []
     for r in recs:
@@ -38,14 +39,14 @@ def run_shard(i: int, recs: list[dict], a) -> list[dict]:
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("joined")
-    ap.add_argument("--src-root", default="data/src/chocolate-doom")
+    ap.add_argument("--game", default="chocolate-doom")
     ap.add_argument("--cc", required=True)
     ap.add_argument("--opt", required=True)
     ap.add_argument("--workers", type=int, default=8)
     ap.add_argument("--work", default="data/work", help="parent dir for per-worker workspaces")
     ap.add_argument("--out", required=True)
     a = ap.parse_args(argv)
-    a.tag = f"{Path(a.src_root).name}-{a.cc}-{a.opt}"
+    a.tag = f"{a.game}-{a.cc}-{a.opt}"
 
     recs = load(a.joined)
     shards = [recs[i::a.workers] for i in range(a.workers)]

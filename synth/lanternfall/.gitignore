@@ -1,0 +1,4 @@
+*.o
+lanternfall
+*.gcda
+*.gcno
