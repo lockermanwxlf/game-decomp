@@ -92,6 +92,8 @@ src/gamedecomp/trainprep.py   DWARF/Ghidra/join over all training binaries      
 src/gamedecomp/pairs.py       training pairs, same prompt as test               [verified]
 src/gamedecomp/dedup.py       MinHash near-dup train<->test and within train    [verified + tests]
 src/gamedecomp/split.py       function-level val split + opt-balanced subsample [verified + tests]
+src/gamedecomp/train_lora.py  LoRA training (configs/lora.yaml, shared by all adapters) [smoke-tested]
+configs/lora.yaml             the one set of LoRA hyperparameters (decision 6)
 src/gamedecomp/splice.py      Workspace: copy tree, replace one function, rebuild [verified + tests]
 src/gamedecomp/demo_oracle.py replay DEMO1-3 headless, per-tic hash streams [verified + tests]
 harness/doom/statehash.c      --wrap'd G_Ticker/I_FinishUpdate state+frame hashes [verified]

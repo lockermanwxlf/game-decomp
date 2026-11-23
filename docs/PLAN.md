@@ -187,6 +187,15 @@ Last updated 2026-11-22. Update this file after every milestone.
     very large structs would be stubbed by the 2500-char cap anyway. Same rule for train and test.
   - quakespasm/C++ ports not needed for 10–20k pairs; available if more data is wanted.
 
+- [ ] **Step 9, game LoRA (in progress, started 2026-11-22 ~21:00).** bf16 LoRA (not 4-bit QLoRA: the
+  9B base fits in 32 GB with gradient checkpointing, and bf16 is faster and loses nothing), r=16, alpha=32,
+  dropout 0.05, all attention+MLP projections, lr 2e-4 cosine, 3% warmup, 1 epoch, effective batch 16,
+  loss on target+EOS only (`configs/lora.yaml`, shared by every adapter). 54.5M trainable params.
+  Smoke test: ~1,060 tokens/s, 17.6 s/step, 938 steps → ~4.7 h; GPU ~30 GB. Pre-training val loss 0.49.
+  Lanternfall baselines meanwhile (same fits subset as the models: 504 at -O0, 441 at -O2):
+  Ghidra compiles 95/504 (18.8%) / 48/441 (10.9%); behavior pass 79/497 (15.9%) / 47/435 (10.8%)
+  of replay-covered functions.
+
 > **Toolchain changed.** The Doom counts (725 / 640 / 82) and the build verification were done on
 > Ubuntu 24.04 + gcc 13. This machine has gcc 15 (defaults to C23) and clang 21. Re-measured in step 2:
 > identical counts, no `-std` pin needed. Report the toolchain used (gcc 15.2, clang 21.1.8).

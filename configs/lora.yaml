@@ -1,0 +1,23 @@
+# LoRA hyperparameters shared by EVERY adapter in the comparison (design decision 6):
+# game LoRA on 9B-v2, non-game LoRA on 9B-v2, game LoRA on Yi-Coder-9B.
+# Do not tune these on the test sets.
+lora:
+  r: 16
+  alpha: 32
+  dropout: 0.05
+  target_modules: [q_proj, k_proj, v_proj, o_proj, gate_proj, up_proj, down_proj]
+train:
+  precision: bf16          # bf16 LoRA (not 4-bit QLoRA): the 9B base fits in 32 GB with checkpointing
+  epochs: 1
+  learning_rate: 2.0e-4
+  scheduler: cosine
+  warmup_fraction: 0.03
+  per_device_batch: 1
+  grad_accumulation: 16    # effective batch 16 sequences
+  max_tokens: 4096
+  weight_decay: 0.0
+  seed: 0
+  logging_steps: 10
+  save_steps: 50           # adapter checkpoints, so a crash costs minutes
+  eval_steps: 200
+  eval_pairs: 200          # fixed random subset of the function-disjoint val split
