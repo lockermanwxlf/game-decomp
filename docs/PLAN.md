@@ -153,6 +153,8 @@ Last updated 2026-11-22. Update this file after every milestone.
     the 2 misses are tie-break tweaks with no effect in these runs.
   - **Pipeline is game-generic now:** `gamedecomp.games` (build kind, binary, scope, context dirs,
     oracle runs); `splice`, `roundtrip`, `score`, `prompts` take `--game`. Doom round-trip re-verified.
+  - **Control on the frozen game** (original source through `gamedecomp.score`): gcc-O0 507/507 compile,
+    507/507 asm exact, 500/500 covered behavior pass; gcc-O2 450/450, 450/450, 444/444.
   - Scorer control found one clash, fixed before freezing: a file-scope array named `code` collided with
     the prelude's Ghidra `code` typedef (renamed `program`; locals named like Ghidra types are fine).
   - Test scope = whole program, including the autoplayer and the 8 oracle hash functions (lf_hash.c);
