@@ -32,15 +32,17 @@ the context; strip `static` from training targets. Same hyperparameters, same 15
 
 Gain is "more outputs build", not "each built output is more correct" (paired check: equal or slightly worse).
 Clear on the unseen game, small on Doom — consistent with H3 (base model has seen Doom).
-Controls training now: non-game LoRA (done), Yi-Coder-9B + game LoRA (tonight).
+Controls (same context, size, hyperparameters; compiles / asm exact / behavior, Lanternfall -O0): non-game LoRA
+76.7 / 27.1 / 53.1% (≈ un-tuned → the gain comes from game data); Yi-Coder-9B + game LoRA 88.8 / 27.7 / 54.3%
+(builds as often, less correct → decompilation pretraining matters). All sets in `docs/RESULTS.md`.
 
 ## 4. Plan · done / left / cut
-**Done:** steps 1–9 (pipeline, oracles, synthetic game, training data, game LoRA ×2), non-game LoRA trained.
-**Left (all Jake):** score controls (Nov 24–25) · frontier model on ~200 fns/test set (needs API $ — ask) ·
+**Done:** steps 1–9 (pipeline, oracles, synthetic game, training data, game LoRA ×2), both controls (step 10) trained and scored.
+**Left (all Jake):** frontier model on ~200 fns/test set (needs API $ — ask) ·
 bootstrap CIs + figures (Nov 26–30) · slides (Dec 2 or 7) · report (Dec 11).
 **Already cut:** C++ / extra training ports (only Quake-family code: a stated limitation), -O1/-O3 and clang on
 the test sets (H2 = -O0 vs -O2), retries/feedback loops.
-**Cut next, in order:** LLM-judge readability → local-variable-name metric → frontier beyond 200 fns → Yi-Coder control.
+**Cut next, in order:** LLM-judge readability → local-variable-name metric → frontier beyond 200 fns.
 
 ## Evaluation risks to discuss
 - **Behavior coverage:** demos run ~half of Doom's functions (Lanternfall ~99%); a pass only means "no divergence

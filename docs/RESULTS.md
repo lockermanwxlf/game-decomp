@@ -57,8 +57,10 @@ Added after seeing step-9 test results; reported as a post-hoc variant, not the 
 | Ghidra | 122/691 (17.7%) | 38/691 (5.5%) | 0.805 / 0.142 | 36/324 (11.1%) | 36/43 (83.7%) |
 | 9B-v2, context v2 | 453/691 (65.6%) | 150/691 (21.7%) | 0.813 / 0.533 | 137/324 (42.3%) | 137/207 (66.2%) |
 | 9B-v2 + game LoRA v2 | 507/691 (73.4%) | 144/691 (20.8%) | 0.813 / 0.596 | 139/324 (42.9%) | 139/227 (61.2%) |
+| 9B-v2 + non-game LoRA | 460/691 (66.6%) | 143/691 (20.7%) | 0.803 / 0.534 | 133/324 (41.0%) | 133/210 (63.3%) |
+| Yi-Coder-9B + game LoRA v2 | 468/691 (67.7%) | 122/691 (17.7%) | 0.760 / 0.514 | 111/324 (34.3%) | 111/214 (51.9%) |
 
-Paired, on the 169 replay-covered functions that compile for every model above: behavior pass 9B-v2, context v2 115/169 (68.0%), 9B-v2 + game LoRA v2 112/169 (66.3%).
+Paired, on the 139 replay-covered functions that compile for every model above: behavior pass 9B-v2, context v2 98/139 (70.5%), 9B-v2 + game LoRA v2 95/139 (68.3%), 9B-v2 + non-game LoRA 100/139 (71.9%), Yi-Coder-9B + game LoRA v2 85/139 (61.2%).
 
 ### Doom, gcc -O2 (593 functions)
 
@@ -67,8 +69,10 @@ Paired, on the 169 replay-covered functions that compile for every model above: 
 | Ghidra | 63/593 (10.6%) | 40/593 (6.7%) | 0.833 / 0.089 | 23/302 (7.6%) | 23/27 (85.2%) |
 | 9B-v2, context v2 | 323/593 (54.5%) | 121/593 (20.4%) | 0.705 / 0.384 | 96/302 (31.8%) | 96/167 (57.5%) |
 | 9B-v2 + game LoRA v2 | 400/593 (67.5%) | 126/593 (21.2%) | 0.718 / 0.483 | 103/302 (34.1%) | 103/204 (50.5%) |
+| 9B-v2 + non-game LoRA | 318/593 (53.6%) | 114/593 (19.2%) | 0.709 / 0.380 | 89/302 (29.5%) | 89/164 (54.3%) |
+| Yi-Coder-9B + game LoRA v2 | 388/593 (65.4%) | 104/593 (17.5%) | 0.638 / 0.416 | 86/302 (28.5%) | 86/195 (44.1%) |
 
-Paired, on the 137 replay-covered functions that compile for every model above: behavior pass 9B-v2, context v2 83/137 (60.6%), 9B-v2 + game LoRA v2 73/137 (53.3%).
+Paired, on the 109 replay-covered functions that compile for every model above: behavior pass 9B-v2, context v2 69/109 (63.3%), 9B-v2 + game LoRA v2 60/109 (55.0%), 9B-v2 + non-game LoRA 65/109 (59.6%), Yi-Coder-9B + game LoRA v2 51/109 (46.8%).
 
 ### Lanternfall, gcc -O0 (502 functions)
 
@@ -77,8 +81,10 @@ Paired, on the 137 replay-covered functions that compile for every model above: 
 | Ghidra | 95/502 (18.9%) | 21/502 (4.2%) | 0.722 / 0.137 | 79/495 (16.0%) | 79/94 (84.0%) |
 | 9B-v2, context v2 | 401/502 (79.9%) | 142/502 (28.3%) | 0.816 / 0.652 | 274/495 (55.4%) | 274/394 (69.5%) |
 | 9B-v2 + game LoRA v2 | 446/502 (88.8%) | 176/502 (35.1%) | 0.831 / 0.738 | 305/495 (61.6%) | 305/439 (69.5%) |
+| 9B-v2 + non-game LoRA | 385/502 (76.7%) | 136/502 (27.1%) | 0.814 / 0.624 | 263/495 (53.1%) | 263/379 (69.4%) |
+| Yi-Coder-9B + game LoRA v2 | 446/502 (88.8%) | 139/502 (27.7%) | 0.785 / 0.697 | 269/495 (54.3%) | 269/439 (61.3%) |
 
-Paired, on the 371 replay-covered functions that compile for every model above: behavior pass 9B-v2, context v2 261/371 (70.4%), 9B-v2 + game LoRA v2 255/371 (68.7%).
+Paired, on the 338 replay-covered functions that compile for every model above: behavior pass 9B-v2, context v2 239/338 (70.7%), 9B-v2 + game LoRA v2 234/338 (69.2%), 9B-v2 + non-game LoRA 235/338 (69.5%), Yi-Coder-9B + game LoRA v2 208/338 (61.5%).
 
 ### Lanternfall, gcc -O2 (439 functions)
 
@@ -87,5 +93,7 @@ Paired, on the 371 replay-covered functions that compile for every model above: 
 | Ghidra | 48/439 (10.9%) | 27/439 (6.2%) | 0.767 / 0.084 | 47/433 (10.9%) | 47/48 (97.9%) |
 | 9B-v2, context v2 | 300/439 (68.3%) | 112/439 (25.5%) | 0.730 / 0.499 | 178/433 (41.1%) | 178/294 (60.5%) |
 | 9B-v2 + game LoRA v2 | 371/439 (84.5%) | 150/439 (34.2%) | 0.728 / 0.615 | 226/433 (52.2%) | 226/365 (61.9%) |
+| 9B-v2 + non-game LoRA | 299/439 (68.1%) | 116/439 (26.4%) | 0.724 / 0.493 | 181/433 (41.8%) | 181/293 (61.8%) |
+| Yi-Coder-9B + game LoRA v2 | 362/439 (82.5%) | 134/439 (30.5%) | 0.687 / 0.567 | 210/433 (48.5%) | 210/356 (59.0%) |
 
-Paired, on the 268 replay-covered functions that compile for every model above: behavior pass 9B-v2, context v2 168/268 (62.7%), 9B-v2 + game LoRA v2 168/268 (62.7%).
+Paired, on the 233 replay-covered functions that compile for every model above: behavior pass 9B-v2, context v2 158/233 (67.8%), 9B-v2 + game LoRA v2 155/233 (66.5%), 9B-v2 + non-game LoRA 159/233 (68.2%), Yi-Coder-9B + game LoRA v2 141/233 (60.5%).

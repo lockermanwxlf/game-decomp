@@ -254,6 +254,24 @@ Last updated 2026-11-22. Update this file after every milestone.
   not "each built output is more correct". Context v2 alone moves un-tuned 9B-v2 by +0-4 compile points.
   Outputs in `runs/9b-v2-ctx2/`, `runs/game-lora-v2/`, adapter `runs/lora/game-9b-v2-v2/final` (gitignored).
 
+- [x] **Step 10, controls (2026-11-24), fixed-variant setting (context v2, no-static targets).**
+  Non-game LoRA: 9B-v2 on 15k pairs from `LLM4Binary/decompile-ghidra-100k` (`gamedecomp.nongame`; 4 near-dups
+  of test dropped; no symbol context available; train `5a85e5cc…d669`), final val loss 0.143.
+  Yi-Coder-9B (rev bc6e63fd) + game LoRA on `data/pairs-v2`, final val loss 0.212 (9B-v2 game LoRA v2: 0.189).
+  Same `configs/lora.yaml`. Full tables in `docs/RESULTS.md`. compiles / asm exact / behavior:
+
+  | set | 9B-v2 | 9B-v2 + game LoRA | 9B-v2 + non-game LoRA | Yi-Coder + game LoRA |
+  |---|---|---|---|---|
+  | Doom -O0 | 65.6 / 21.7 / 42.3 | 73.4 / 20.8 / 42.9 | 66.6 / 20.7 / 41.0 | 67.7 / 17.7 / 34.3 |
+  | Doom -O2 | 54.5 / 20.4 / 31.8 | 67.5 / 21.2 / 34.1 | 53.6 / 19.2 / 29.5 | 65.4 / 17.5 / 28.5 |
+  | Lanternfall -O0 | 79.9 / 28.3 / 55.4 | 88.8 / 35.1 / 61.6 | 76.7 / 27.1 / 53.1 | 88.8 / 27.7 / 54.3 |
+  | Lanternfall -O2 | 68.3 / 25.5 / 41.1 | 84.5 / 34.2 / 52.2 | 68.1 / 26.4 / 41.8 | 82.5 / 30.5 / 48.5 |
+
+  Reading: the non-game LoRA ≈ un-tuned (the gain is from game data, though the non-game data lacks the
+  context block). Yi + game LoRA matches the compile gain on Lanternfall but is worse on exact/behavior
+  everywhere; paired behavior 47–62% vs 55–72% for the 9B-v2 systems -> decompilation pretraining matters.
+  Outputs in `runs/nongame-lora/`, `runs/yi-game-lora-v2/` (gitignored).
+
 > **Toolchain changed.** The Doom counts (725 / 640 / 82) and the build verification were done on
 > Ubuntu 24.04 + gcc 13. This machine has gcc 15 (defaults to C23) and clang 21. Re-measured in step 2:
 > identical counts, no `-std` pin needed. Report the toolchain used (gcc 15.2, clang 21.1.8).
@@ -290,7 +308,7 @@ Each task lists the evidence that counts as done.
    Ghidra export, build pairs, MinHash near-dup within train and train↔test, subsample 10–20k pairs.
    Start with ioq3 + yquake2 (C, cmake/make, least friction); add C++ ports after.
 9. **Game LoRA on 9B-v2** (QLoRA, PEFT + TRL). Score on both test sets.
-10. **Controls**: non-game LoRA (decompile-ghidra-100k subsample, same size), then Yi-Coder-9B + game LoRA.
+10. ~~**Controls**~~ Done: non-game LoRA (decompile-ghidra-100k subsample, same size), then Yi-Coder-9B + game LoRA.
 11. **Frontier baseline**: ~200 functions per test set, same input and context.
 12. **Analysis**: model × opt level × test set table with bootstrap CIs; readability metrics; figures.
 13. **Slides, then report.**
