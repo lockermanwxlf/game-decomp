@@ -297,12 +297,15 @@ Each task lists the evidence that counts as done.
 
 ## Cut list (drop from the top when time runs short)
 
-1. Agent-harness / WebAssembly stretch goal
-2. clang builds of the training ports (keep gcc only)
-3. Yi-Coder-9B control
-4. -O1 and -O3 (keep -O0 and -O2)
-5. Non-game LoRA control
-6. Frontier runs beyond ~200 functions per test set
+Already cut (2026-11-23): agent-harness/WebAssembly stretch goal; extra training ports (quakespasm, Wolf4SDL,
+OpenJK, dxx-rebirth, Vanilla-Conquer -- training is ioq3 + yquake2 only, a stated limitation: one engine
+family); clang builds; -O1/-O3 on the test sets (H2 tested as -O0 vs -O2); retries/feedback loops.
+
+Next, in order:
+1. LLM-judge readability (200-fn sample)
+2. Local-variable name match
+3. Frontier runs beyond ~200 functions per test set
+4. Yi-Coder-9B control (already training; cut only its analysis)
 
 Never cut: Ghidra baseline, un-tuned 9B-v2, game LoRA, both test sets, behavioral eval on Doom.
 
