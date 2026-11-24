@@ -63,7 +63,8 @@ No late days on any project deliverable. Prefer a smaller finished result over a
 - WSL2 Ubuntu 26.04 on Windows (gcc 15, clang 21; earlier counts were on 24.04/gcc 13); RTX 5090 32 GB (Blackwell, sm_120). The NVIDIA driver lives on
   Windows — never install a Linux NVIDIA driver inside WSL.
 - Keep everything under `~/game-decomp` (ext4). Never build or train from `/mnt/c`.
-- `.venv` = data + training (torch from the cu128+ index). `.venv-vllm` = inference server only
+- `.venv` = data + training, managed by uv: `uv sync` / `uv run` (pinned deps + cu128 torch index in
+  `pyproject.toml`, `uv.lock`). `.venv-vllm` = inference server only
   (vLLM pins its own torch). Don't `pip install vllm` into `.venv`.
 - `scripts/check_gpu.py` must pass in both envs before any GPU work.
 - Occasional GPU drop-outs (Xid 79) have happened at PCIe 5.0 on this machine; if training jobs die

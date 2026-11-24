@@ -6,13 +6,11 @@
 # install fine but fail at runtime with "no kernel image is available".
 set -euo pipefail
 cd "$(dirname "$0")/.."
-TORCH_INDEX="${TORCH_INDEX:-https://download.pytorch.org/whl/cu128}"
 
-uv venv .venv --python 3.12
-uv pip install --python .venv/bin/python torch --index-url "$TORCH_INDEX"
-uv pip install --python .venv/bin/python -r requirements.txt
-uv pip install --python .venv/bin/python -e .
-.venv/bin/python scripts/check_gpu.py
+# .venv is managed by uv: pyproject.toml (pinned deps, torch from the cu128 index) + uv.lock.
+# `uv sync` / `uv run` reuse the uv cache, so re-syncing does not re-download wheels.
+uv sync
+uv run python scripts/check_gpu.py
 
 uv venv .venv-vllm --python 3.12
 uv pip install --python .venv-vllm/bin/python vllm

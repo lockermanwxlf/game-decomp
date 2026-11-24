@@ -48,7 +48,7 @@ bash scripts/build_doom.sh O0 O2 # test-set binaries (gcc + clang), debug + stri
 Sanity check that should match the numbers in `CLAUDE.md`:
 
 ```bash
-.venv/bin/python -m gamedecomp.dwarf_funcs data/builds/chocolate-doom/gcc-O2/chocolate-doom \
+uv run python -m gamedecomp.dwarf_funcs data/builds/chocolate-doom/gcc-O2/chocolate-doom \
   --src-root data/src/chocolate-doom/src --out /tmp/doom_O2.jsonl --with-source
 ```
 
