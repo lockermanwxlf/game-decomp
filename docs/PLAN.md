@@ -307,11 +307,16 @@ Each task lists the evidence that counts as done.
 8. ~~**Training data.**~~ Done. Build all train ports at -O0..-O3 (gcc first; clang if time), DWARF extract,
    Ghidra export, build pairs, MinHash near-dup within train and train↔test, subsample 10–20k pairs.
    Start with ioq3 + yquake2 (C, cmake/make, least friction); add C++ ports after.
-9. **Game LoRA on 9B-v2** (QLoRA, PEFT + TRL). Score on both test sets.
+9. ~~**Game LoRA on 9B-v2**~~ Done (bf16 LoRA, not QLoRA; v1 negative, v2 post-hoc variant). Score on both test sets.
 10. ~~**Controls**~~ Done: non-game LoRA (decompile-ghidra-100k subsample, same size), then Yi-Coder-9B + game LoRA.
 11. **Frontier baseline**: ~200 functions per test set, same input and context.
 12. **Analysis**: model × opt level × test set table with bootstrap CIs; readability metrics; figures.
-13. **Slides, then report.**
+    Done 2026-12-01: `gamedecomp.stats` -> `docs/STATS.md` (paired bootstrap, 10k resamples), `gamedecomp.figures` ->
+    `docs/figures/` (fig1 main, fig2 -O0 vs -O2, fig3 compile-error types v1 vs v2). Readability: cut.
+    No-context ablation (`--context 0`, `runs/prompts-noctx/`): 9B-v2, game LoRA v2, non-game LoRA, running.
+    Findings: game LoRA v2 − un-tuned compiles +7.8..+16.2 (all CIs exclude 0); exact/behavior gain significant on
+    Lanternfall only; non-game LoRA ≈ un-tuned; H2 holds for compiles/behavior, not for asm exact.
+13. **Slides, then report.** Presenting Dec 8; backup slides due Dec 2 11:59 AM (draft deck made 2026-12-01).
 
 ## Cut list (drop from the top when time runs short)
 
