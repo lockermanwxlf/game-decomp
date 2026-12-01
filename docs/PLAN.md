@@ -323,6 +323,19 @@ Each task lists the evidence that counts as done.
     Lanternfall only; non-game LoRA ≈ un-tuned; H2 holds for compiles/behavior, not for asm exact.
 13. **Slides, then report.** Presenting Dec 8; backup slides due Dec 2 11:59 AM (draft deck made 2026-12-01).
 
+## Pre-registered before running: H4, rejection-sampling fine-tuning (2026-12-01)
+
+Written before any sample was drawn. **H4: a LoRA trained on the game LoRA v2's own training-set outputs that
+compile to exactly the original machine code beats game LoRA v2 on asm exact and on paired behavior
+(functions every compared system compiles), on both test sets.** Setup: sample k outputs per training pair
+(train split of `data/pairs-v2`, context v2) from game LoRA v2; splice each into its training game's source file
+and compile that one file with the port's own flags minus LTO (`-flto` objects hold no machine code), both
+original and candidate the same way; keep a sample iff its normalized function assembly (relocation targets
+included) equals the original's. New LoRA from the base 9B-v2: verified samples first, topped up with original
+targets to 15,000 pairs; same `configs/lora.yaml`. Compared with game LoRA v2 and un-tuned 9B-v2 on the v2
+function sets, same scorer. Test sets are used only for the final scoring. Pilot first (500 pairs) to measure yield;
+if yield is near 0 the experiment is reported as infeasible at this scale.
+
 ## Cut list (drop from the top when time runs short)
 
 Already cut (2026-11-23): agent-harness/WebAssembly stretch goal; extra training ports (quakespasm, Wolf4SDL,
