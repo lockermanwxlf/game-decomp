@@ -313,7 +313,12 @@ Each task lists the evidence that counts as done.
 12. **Analysis**: model × opt level × test set table with bootstrap CIs; readability metrics; figures.
     Done 2026-12-01: `gamedecomp.stats` -> `docs/STATS.md` (paired bootstrap, 10k resamples), `gamedecomp.figures` ->
     `docs/figures/` (fig1 main, fig2 -O0 vs -O2, fig3 compile-error types v1 vs v2). Readability: cut.
-    No-context ablation (`--context 0`, `runs/prompts-noctx/`): 9B-v2, game LoRA v2, non-game LoRA, running.
+    No-context ablation (`--context 0`, `runs/prompts-noctx/`; placeholders still renamed), same functions as v2:
+    removing the context block costs the un-tuned 9B-v2 21-46 pts compiles, 6-10 exact, 15-26 behavior; the game LoRA
+    loses ~47-50 pts compiles. Without context the game LoRA is WORSE than un-tuned on Doom (compiles -10/-13,
+    exact -3; undeclared errors 146 -> 233 at -O0: it invents names again) and only slightly better on Lanternfall
+    (compiles +4/+6, exact n.s.). Non-game LoRA = un-tuned here too. -> The LoRA's gain is mostly learning to use
+    the provided symbol context; absolute numbers are an assisted upper bound.
     Findings: game LoRA v2 − un-tuned compiles +7.8..+16.2 (all CIs exclude 0); exact/behavior gain significant on
     Lanternfall only; non-game LoRA ≈ un-tuned; H2 holds for compiles/behavior, not for asm exact.
 13. **Slides, then report.** Presenting Dec 8; backup slides due Dec 2 11:59 AM (draft deck made 2026-12-01).
