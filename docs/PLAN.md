@@ -336,6 +336,17 @@ targets to 15,000 pairs; same `configs/lora.yaml`. Compared with game LoRA v2 an
 function sets, same scorer. Test sets are used only for the final scoring. Pilot first (500 pairs) to measure yield;
 if yield is near 0 the experiment is reported as infeasible at this scale.
 
+**H4 amendment after the pilot (2026-12-01 03:55, before the full run and before any test scoring).** Pilot,
+500 training pairs × 4 samples (1 greedy + 3 at T=0.8). Sampler = game LoRA v2: 330/495 verifiable pairs have an
+exact sample, but 689/1077 exact samples are verbatim copies of the training target (41% of greedy outputs are
+verbatim): the LoRA memorized its own training set, so filtering its samples mostly returns the originals. Sampler =
+un-tuned 9B-v2 (never trained on these pairs): 119/495 pairs (24%) exact (O0 37/129, O1 38/146, O2 22/118, O3
+22/102), 83/365 exact samples verbatim. **Changed: samples come from the un-tuned 9B-v2.** Everything else as
+pre-registered (verified sample replaces the target where one exists, lowest sample index first, `static` stripped as
+in v2; originals elsewhere; 15,000 pairs; same hyperparameters; compared with game LoRA v2 and un-tuned 9B-v2).
+Verifier checks: original targets 291/291 verifiable pairs exact (9 defined in headers, unverifiable); a volatile
+probe is exact 1/117; whitespace + comment 116/117.
+
 ## Cut list (drop from the top when time runs short)
 
 Already cut (2026-11-23): agent-harness/WebAssembly stretch goal; extra training ports (quakespasm, Wolf4SDL,
