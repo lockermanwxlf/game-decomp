@@ -15,6 +15,9 @@ The temporary file lives in a scratch dir; `-iquote <original dir>` keeps "x.h" 
   python -m gamedecomp.rfs check  --n 300                     # originals must verify (sanity)
   python -m gamedecomp.rfs sample --n 500 --k 4 --out runs/rfs/pilot.samples.jsonl   (vLLM serving game2)
   python -m gamedecomp.rfs verify runs/rfs/pilot.samples.jsonl --out runs/rfs/pilot.verified.jsonl
+  python -m gamedecomp.rfs build runs/rfs/full.samples.jsonl runs/rfs/full.verified.jsonl --out data/pairs-rfs
+    -> train.jsonl: every training pair; target = the lowest-index exact sample (static stripped, as in v2)
+       where one exists, else the original target. val.jsonl = data/pairs-v2/val.jsonl unchanged.
 """
 from __future__ import annotations
 
@@ -232,6 +235,7 @@ def main(argv=None):
     s.add_argument("--seed", type=int, default=0); s.add_argument("--temperature", type=float, default=0.8)
     s.add_argument("--model", default="game2"); s.add_argument("--url", default="http://localhost:8000")
     s.add_argument("--concurrency", type=int, default=16); s.add_argument("--out", required=True)
+    b = sub.add_parser("build"); b.add_argument("samples"); b.add_argument("verified"); b.add_argument("--out", required=True)
     v = sub.add_parser("verify"); v.add_argument("samples"); v.add_argument("--out", required=True)
     v.add_argument("--workers", type=int, default=18)
     a = ap.parse_args(argv)
@@ -257,6 +261,25 @@ def main(argv=None):
                 f.flush()
                 if i % 50 == 0:
                     print(f"  {i}/{len(todo)}", flush=True)
+    elif a.cmd == "build":
+        text = {(x["id"], x["sample"]): x["text"] for x in load(a.samples)}
+        best = {}
+        for v in load(a.verified):
+            if v["exact"] and (v["id"] not in best or v["sample"] < best[v["id"]]):
+                best[v["id"]] = v["sample"]
+        out = Path(a.out); out.mkdir(parents=True, exist_ok=True)
+        n_self = Counter()
+        with open(out / "train.jsonl", "w") as f:
+            for i, r in pairs.items():
+                r = {k: v for k, v in r.items() if k != "id"}
+                if i in best:
+                    r["target_source"], r["rfs_sample"] = strip_static(text[(i, best[i])]), best[i]
+                    n_self[r["opt"]] += 1
+                f.write(json.dumps(r) + "\n")
+        (out / "val.jsonl").write_text((REPO / "data/pairs-v2/val.jsonl").read_text())
+        stats = {"pairs": len(pairs), "self_generated": sum(n_self.values()), "by_opt": dict(n_self)}
+        (out / "stats.json").write_text(json.dumps(stats, indent=1))
+        print(json.dumps(stats))
     else:
         samples = load(a.samples)
         res = run_verify([dict(pairs[s["id"]], sample=s["sample"], text=s["text"]) for s in samples], a.workers)
