@@ -153,3 +153,51 @@ Paired, on the 107 replay-covered functions that compile for every model above: 
 | 9B-v2 + non-game LoRA, no context | 129/439 (29.4%) | 66/439 (15.0%) | 0.773 / 0.227 | 95/433 (21.9%) | 95/129 (73.6%) |
 
 Paired, on the 79 replay-covered functions that compile for every model above: behavior pass 9B-v2, context v2 66/79 (83.5%), 9B-v2 + game LoRA v2 61/79 (77.2%), 9B-v2, no context 64/79 (81.0%), 9B-v2 + game LoRA v2, no context 58/79 (73.4%), 9B-v2 + non-game LoRA, no context 66/79 (83.5%).
+
+## H4: rejection-sampling LoRA (context v2; pre-registered 2026-12-01, docs/PLAN.md)
+
+Targets replaced by the un-tuned 9B-v2's own training-set samples that compile to the original machine code, where one exists; original targets elsewhere; 15,000 pairs, same hyperparameters.
+
+### Doom, gcc -O0 (691 functions)
+
+| system | compiles | asm exact | asm sim | behavior | pass \| compiled |
+|---|---|---|---|---|---|
+| Ghidra | 122/691 (17.7%) | 38/691 (5.5%) | 0.805 / 0.142 | 36/324 (11.1%) | 36/43 (83.7%) |
+| 9B-v2, context v2 | 453/691 (65.6%) | 150/691 (21.7%) | 0.813 / 0.533 | 137/324 (42.3%) | 137/207 (66.2%) |
+| 9B-v2 + game LoRA v2 | 507/691 (73.4%) | 144/691 (20.8%) | 0.813 / 0.596 | 139/324 (42.9%) | 139/227 (61.2%) |
+| 9B-v2 + rejection-sampling LoRA | 498/691 (72.1%) | 160/691 (23.2%) | 0.821 / 0.592 | 134/324 (41.4%) | 134/220 (60.9%) |
+
+Paired, on the 159 replay-covered functions that compile for every model above: behavior pass 9B-v2, context v2 109/159 (68.6%), 9B-v2 + game LoRA v2 106/159 (66.7%), 9B-v2 + rejection-sampling LoRA 106/159 (66.7%).
+
+### Doom, gcc -O2 (593 functions)
+
+| system | compiles | asm exact | asm sim | behavior | pass \| compiled |
+|---|---|---|---|---|---|
+| Ghidra | 63/593 (10.6%) | 40/593 (6.7%) | 0.833 / 0.089 | 23/302 (7.6%) | 23/27 (85.2%) |
+| 9B-v2, context v2 | 323/593 (54.5%) | 121/593 (20.4%) | 0.705 / 0.384 | 96/302 (31.8%) | 96/167 (57.5%) |
+| 9B-v2 + game LoRA v2 | 400/593 (67.5%) | 126/593 (21.2%) | 0.718 / 0.483 | 103/302 (34.1%) | 103/204 (50.5%) |
+| 9B-v2 + rejection-sampling LoRA | 410/593 (69.1%) | 129/593 (21.8%) | 0.704 / 0.486 | 113/302 (37.4%) | 113/210 (53.8%) |
+
+Paired, on the 132 replay-covered functions that compile for every model above: behavior pass 9B-v2, context v2 80/132 (60.6%), 9B-v2 + game LoRA v2 71/132 (53.8%), 9B-v2 + rejection-sampling LoRA 83/132 (62.9%).
+
+### Lanternfall, gcc -O0 (502 functions)
+
+| system | compiles | asm exact | asm sim | behavior | pass \| compiled |
+|---|---|---|---|---|---|
+| Ghidra | 95/502 (18.9%) | 21/502 (4.2%) | 0.722 / 0.137 | 79/495 (16.0%) | 79/94 (84.0%) |
+| 9B-v2, context v2 | 401/502 (79.9%) | 142/502 (28.3%) | 0.816 / 0.652 | 274/495 (55.4%) | 274/394 (69.5%) |
+| 9B-v2 + game LoRA v2 | 446/502 (88.8%) | 176/502 (35.1%) | 0.831 / 0.738 | 305/495 (61.6%) | 305/439 (69.5%) |
+| 9B-v2 + rejection-sampling LoRA | 439/502 (87.5%) | 179/502 (35.7%) | 0.833 / 0.728 | 317/495 (64.0%) | 317/432 (73.4%) |
+
+Paired, on the 363 replay-covered functions that compile for every model above: behavior pass 9B-v2, context v2 257/363 (70.8%), 9B-v2 + game LoRA v2 252/363 (69.4%), 9B-v2 + rejection-sampling LoRA 268/363 (73.8%).
+
+### Lanternfall, gcc -O2 (439 functions)
+
+| system | compiles | asm exact | asm sim | behavior | pass \| compiled |
+|---|---|---|---|---|---|
+| Ghidra | 48/439 (10.9%) | 27/439 (6.2%) | 0.767 / 0.084 | 47/433 (10.9%) | 47/48 (97.9%) |
+| 9B-v2, context v2 | 300/439 (68.3%) | 112/439 (25.5%) | 0.730 / 0.499 | 178/433 (41.1%) | 178/294 (60.5%) |
+| 9B-v2 + game LoRA v2 | 371/439 (84.5%) | 150/439 (34.2%) | 0.728 / 0.615 | 226/433 (52.2%) | 226/365 (61.9%) |
+| 9B-v2 + rejection-sampling LoRA | 370/439 (84.3%) | 152/439 (34.6%) | 0.735 / 0.620 | 224/433 (51.7%) | 224/364 (61.5%) |
+
+Paired, on the 262 replay-covered functions that compile for every model above: behavior pass 9B-v2, context v2 165/262 (63.0%), 9B-v2 + game LoRA v2 165/262 (63.0%), 9B-v2 + rejection-sampling LoRA 166/262 (63.4%).

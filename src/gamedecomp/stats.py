@@ -5,7 +5,8 @@ Paired comparison (two systems, same test set and opt level):
   Resample the function list with replacement B times; in each resample compute
   rate(A) - rate(B) on the SAME sampled functions. The 2.5th/97.5th percentiles of
   those differences are the 95% CI. CI excluding 0 -> the difference is significant.
-  Behavior uses only replay-covered functions (a non-compiling output counts as 0).
+  Behavior uses only replay-covered functions (a non-compiling output counts as 0). A second
+  table restricts behavior to functions every system in the section compiles.
 
 Opt-level drop (H2): -O0 and -O2 are different binaries with different function sets,
   so the two sides are resampled independently (unpaired bootstrap of O0 rate - O2 rate).
@@ -112,6 +113,22 @@ def main():
                                             outcomes(runs[b], keys, m, executed[g]), rng)))
             if any(c != "-" for c in cells):
                 lines.append(f"| {LABEL[a]} − {LABEL[b]} | {m} | " + " | ".join(cells) + " |")
+
+    lines += ["", "## Paired behavior on functions every system in the section compiles (A − B)", "",
+              "Same function set as the \"Paired\" lines in docs/RESULTS.md (replay-covered, compiled by all; "
+              "this is the behavior test H4 pre-registered).", "", head, sep]
+    for sec, a, b in PAIRS:
+        cells = []
+        for g, o in sets:
+            runs, keys = section_data(SECTIONS[sec], g, o)
+            if not runs or a not in runs or b not in runs:
+                cells.append("-")
+                continue
+            ks = [k for k in keys if k[1] in executed[g] and all(r[k]["compiles"] for r in runs.values())]
+            va, vb = ([runs[d][k]["behavior"] == "pass" for k in ks] for d in (a, b))
+            cells.append(fmt(*paired_ci(np.array(va, float), np.array(vb, float), rng)) + f" (n={len(ks)})")
+        if any(c != "-" for c in cells):
+            lines.append(f"| {LABEL[a]} − {LABEL[b]} | behavior \\| compiled by all | " + " | ".join(cells) + " |")
 
     lines += ["", "## Opt-level drop (H2): rate at -O0 − rate at -O2 (unpaired)", "",
               "| system | metric | " + " | ".join(GAMES[g][0] for g in GAMES) + " |", "|---|---|" + "---|" * len(GAMES)]

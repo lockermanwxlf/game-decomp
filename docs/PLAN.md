@@ -347,11 +347,41 @@ in v2; originals elsewhere; 15,000 pairs; same hyperparameters; compared with ga
 Verifier checks: original targets 291/291 verifiable pairs exact (9 defined in headers, unverifiable); a volatile
 probe is exact 1/117; whitespace + comment 116/117.
 
+**H4 full run (2026-12-01).** Sampling 03:52-08:16, verification 11 min. 14,780/15,000 pairs verifiable (220 defined
+in headers or not found). 3,593 pairs (24.3%) have an exact sample (greedy alone: 2,835); by opt O0 1159/4022,
+O1 1226/4026, O2 670/3578, O3 538/3154; ioq3 1782/7462, yquake2 1811/7318. 8,469 pairs had at least one sample that
+compiled. Of the 3,593 self-generated targets in `data/pairs-rfs`, 716 (20%) equal the original modulo whitespace,
+so 2,877 are new text that compiles to the original machine code. The first training attempt died on a half-installed
+`peft`/`trl` (left over from the interrupted `.venv` reinstall of 2026-11-30); reinstalled from the uv cache and
+restarted training at 08:29, no change to data or hyperparameters.
+Training slowed from ~18 to ~39 s/step after step ~560 (GPU memory full, 113 W at 98% util: most likely WDDM
+spilling to system RAM); restarted from `checkpoint-700` at 13:30 (back to ~16 s/step). Final val loss 0.210
+(game LoRA v2: 0.189; the val set is original targets, which this LoRA no longer trains on for 24% of pairs).
+
+**H4 result (2026-12-01, scored on the v2 function sets): not supported as pre-registered.** rejection-sampling LoRA −
+game LoRA v2, paired bootstrap 95% CIs (`docs/STATS.md`):
+
+| | Doom -O0 | Doom -O2 | Lanternfall -O0 | Lanternfall -O2 |
+|---|---|---|---|---|
+| asm exact | **+2.3 [+0.4, +4.3]** | +0.5 [-1.7, +2.7] | +0.6 [-2.2, +3.6] | +0.5 [-2.3, +3.2] |
+| behavior, compiled by all | +0.0 [-5.0, +5.0] (n=159) | **+9.1 [+3.0, +15.2]** (n=132) | **+4.4 [+1.1, +7.7]** (n=363) | +0.4 [-2.7, +3.4] (n=262) |
+| compiles | -1.3 [-3.8, +1.2] | +1.7 [-1.0, +4.4] | -1.4 [-3.8, +1.0] | -0.2 [-2.7, +2.3] |
+
+3 of 8 pre-registered comparisons significant, all positive; none negative. H4 needed both metrics on both test sets.
+Exploratory (not pre-registered): on functions every system compiles (v2-section sets, n=109-338), game LoRA v2 is *below* un-tuned 9B-v2 on
+behavior (Doom -O2 -8.3 [-14.7, -1.8]; others -1.3 to -2.2, n.s.), i.e. its compile gains come partly from
+functions it gets wrong. The rejection-sampling LoRA keeps the compile gains (+6.5 to +15.9 vs un-tuned, all
+significant) and is at or above un-tuned on that behavior subset (-1.9 to +3.0, n.s.). One reading: training on
+targets the model can itself produce from the pseudo-C, rather than human source, costs nothing and may reduce the
+"compiles but wrong" outputs. One run, one seed; not claimed.
+
 ## Cut list (drop from the top when time runs short)
 
 Already cut (2026-11-23): agent-harness/WebAssembly stretch goal; extra training ports (quakespasm, Wolf4SDL,
 OpenJK, dxx-rebirth, Vanilla-Conquer -- training is ioq3 + yquake2 only, a stated limitation: one engine
-family); clang builds; -O1/-O3 on the test sets (H2 tested as -O0 vs -O2); retries/feedback loops.
+family); clang builds; -O1/-O3 on the test sets (H2 tested as -O0 vs -O2).
+
+Not cut (Jake, 2026-11-30): compile-feedback retries (decision 7's optional separate setting) are still open.
 
 Next, in order:
 1. LLM-judge readability (200-fn sample)

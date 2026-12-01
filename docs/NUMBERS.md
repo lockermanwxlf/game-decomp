@@ -19,3 +19,6 @@ Each cell: **compiles % / asm exact % / behavior pass %** (behavior is out of re
 | 9B-v2 + game LoRA v2 | 73.4 / 20.8 / 42.9 | 67.5 / 21.2 / 34.1 | 88.8 / 35.1 / 61.6 | 84.5 / 34.2 / 52.2 |
 | 9B-v2 + non-game LoRA | 66.6 / 20.7 / 41.0 | 53.6 / 19.2 / 29.5 | 76.7 / 27.1 / 53.1 | 68.1 / 26.4 / 41.8 |
 | Yi-Coder-9B + game LoRA v2 | 67.7 / 17.7 / 34.3 | 65.4 / 17.5 / 28.5 | 88.8 / 27.7 / 54.3 | 82.5 / 30.5 / 48.5 |
+| 9B-v2 + rejection-sampling LoRA (H4) | 72.1 / 23.2 / 41.4 | 69.1 / 21.8 / 37.4 | 87.5 / 35.7 / 64.0 | 84.3 / 34.6 / 51.7 |
+
+The H4 row is on the same function sets as the rest of the v2 table (`docs/RESULTS.md`, H4 section).
