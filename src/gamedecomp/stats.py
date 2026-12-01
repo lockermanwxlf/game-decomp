@@ -31,12 +31,13 @@ METRICS = ["compiles", "asm exact", "behavior"]
 SECTIONS = {
     "v1": ["9b-v2", "game-lora"],
     "v2": ["9b-v2-ctx2", "game-lora-v2", "nongame-lora", "yi-game-lora-v2"],
+    "rfs": ["9b-v2-ctx2", "game-lora-v2", "rfs-lora"],
     "noctx": ["9b-v2-ctx2", "game-lora-v2", "9b-v2-noctx", "game-lora-v2-noctx", "nongame-lora-noctx"],
 }
 LABEL = {"9b-v2": "9B-v2", "game-lora": "game LoRA v1", "9b-v2-ctx2": "9B-v2 (ctx v2)",
          "game-lora-v2": "game LoRA v2", "nongame-lora": "non-game LoRA", "yi-game-lora-v2": "Yi-Coder + game LoRA",
          "9b-v2-noctx": "9B-v2, no context", "game-lora-v2-noctx": "game LoRA v2, no context",
-         "nongame-lora-noctx": "non-game LoRA, no context"}
+         "nongame-lora-noctx": "non-game LoRA, no context", "rfs-lora": "rejection-sampling LoRA"}
 # (section, A, B): the CI is for A - B
 PAIRS = [
     ("v1", "game-lora", "9b-v2"),
@@ -44,6 +45,8 @@ PAIRS = [
     ("v2", "game-lora-v2", "nongame-lora"),
     ("v2", "game-lora-v2", "yi-game-lora-v2"),
     ("v2", "nongame-lora", "9b-v2-ctx2"),
+    ("rfs", "rfs-lora", "game-lora-v2"),
+    ("rfs", "rfs-lora", "9b-v2-ctx2"),
     ("noctx", "9b-v2-noctx", "9b-v2-ctx2"),
     ("noctx", "game-lora-v2-noctx", "game-lora-v2"),
     ("noctx", "game-lora-v2-noctx", "9b-v2-noctx"),

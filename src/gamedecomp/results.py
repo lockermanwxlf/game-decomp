@@ -40,6 +40,11 @@ SECTIONS = [
      [("Ghidra", "ghidra"), ("9B-v2, context v2", "9b-v2-ctx2"), ("9B-v2 + game LoRA v2", "game-lora-v2"),
       ("9B-v2, no context", "9b-v2-noctx"), ("9B-v2 + game LoRA v2, no context", "game-lora-v2-noctx"),
       ("9B-v2 + non-game LoRA, no context", "nongame-lora-noctx")]),
+    ("H4: rejection-sampling LoRA (context v2; pre-registered 2026-12-01, docs/PLAN.md)",
+     "Targets replaced by the un-tuned 9B-v2's own training-set samples that compile to the original machine code, "
+     "where one exists; original targets elsewhere; 15,000 pairs, same hyperparameters.",
+     [("Ghidra", "ghidra"), ("9B-v2, context v2", "9b-v2-ctx2"), ("9B-v2 + game LoRA v2", "game-lora-v2"),
+      ("9B-v2 + rejection-sampling LoRA", "rfs-lora")]),
 ]
 
 

@@ -20,3 +20,4 @@ must be explainable by the author.
 | 2026-11-23/24 | Claude Code (Opus 5.5) | Step 10: wrote `nongame.py` (HF data -> pairs, near-dup drop) and `show.py` viewer; trained non-game and Yi-Coder LoRAs, generated + scored both; added them to `results.py`; A_FaceTarget coverage experiment; `docs/CHECKIN.md` |
 | 2026-11-24 | Claude Code (Opus 5.5) | Moved `.venv` to uv-managed deps (`pyproject.toml`, `uv.lock`) after `uv sync` emptied it; `docs/NUMBERS.md` |
 | 2026-12-01 | Claude Code (Opus 5.5) | Step 12: wrote `stats.py` (paired bootstrap CIs) and `figures.py`; `--context 0` in `prompts.py` and the no-context ablation runs; drafted the slide deck |
+| 2026-12-01 | Claude Code (Opus 5.5) | H4 rejection sampling: wrote `rfs.py` (training-game verifier, sampler, dataset build) and `tests/test_rfs.py`; ran verifier controls and two pilots; pre-registration and amendment in PLAN; launched the full run; no-context ablation write-up; GitHub repo setup |
