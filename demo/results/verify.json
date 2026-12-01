@@ -1,0 +1,242 @@
+[
+ {
+  "name": "ground truth vs unpatched",
+  "vs_truth": {
+   "0": "5",
+   "1": "5",
+   "2": "5",
+   "3": "5",
+   "4": "5"
+  }
+ },
+ {
+  "name": "table",
+  "patches": [
+   {
+    "va": 1184616,
+    "file_offset": 136040,
+    "old": "711c0000",
+    "new": "e3380000"
+   }
+  ],
+  "ok": true,
+  "vs_truth": {
+   "0": "same",
+   "1": "same",
+   "2": "same",
+   "3": "same",
+   "4": "same"
+  },
+  "vs_unpatched": {
+   "0": "5",
+   "1": "5",
+   "2": "5",
+   "3": "5",
+   "4": "5"
+  },
+  "summary": {
+   "0": "scenario 0: 3000 ticks (2883 playing), day 3, state playing, score 180, kills 7, built 4, techs 0, checks 0, state hash dfb3440e",
+   "1": "scenario 1: 3000 ticks (2871 playing), day 3, state playing, score 570, kills 37, built 5, techs 3, checks 0, state hash 64b6d444",
+   "2": "scenario 2: 130 ticks (3729 playing), day 1, state playing, score 0, kills 0, built 0, techs 0, checks 0, state hash 8c6ef922",
+   "3": "scenario 3: 1796 ticks (2242 playing), day 2, state playing, score 55, kills 1, built 4, techs 0, checks 0, state hash baaa9c5e",
+   "4": "scenario 4: 2400 ticks (2240 playing), day 2, state playing, score 415, kills 22, built 15, techs 1, checks 0, state hash cdbb699d"
+  }
+ },
+ {
+  "name": "clamp",
+  "patches": [
+   {
+    "va": 1092056,
+    "file_offset": 43480,
+    "old": "00800000",
+    "new": "00000100"
+   }
+  ],
+  "ok": true,
+  "vs_truth": {
+   "0": "5",
+   "1": "5",
+   "2": "5",
+   "3": "5",
+   "4": "5"
+  },
+  "vs_unpatched": {
+   "0": "1042",
+   "1": "1330",
+   "2": "883",
+   "3": "984",
+   "4": "1072"
+  },
+  "summary": {
+   "0": "scenario 0: 3000 ticks (2883 playing), day 3, state playing, score 360, kills 11, built 5, techs 0, checks 0, state hash f9fb047b",
+   "1": "scenario 1: 3000 ticks (2867 playing), day 3, state playing, score 305, kills 17, built 2, techs 2, checks 0, state hash 518d8ee4",
+   "2": "scenario 2: 130 ticks (3729 playing), day 1, state playing, score 0, kills 0, built 0, techs 0, checks 0, state hash a5c1d946",
+   "3": "scenario 3: 1796 ticks (2242 playing), day 2, state playing, score 120, kills 5, built 13, techs 0, checks 0, state hash d6539b31",
+   "4": "scenario 4: 2400 ticks (2240 playing), day 2, state playing, score 425, kills 23, built 10, techs 1, checks 0, state hash 15e99a73"
+  }
+ },
+ {
+  "name": "A1",
+  "patches": [
+   {
+    "va": 1105287,
+    "file_offset": 56711,
+    "old": "c1ea1f01d0d1f8",
+    "new": "d1f801c00f1f00",
+    "section": ".text"
+   },
+   {
+    "va": 1091762,
+    "file_offset": 43186,
+    "old": "48897de88975e4488b45e88b5014488b45e88b401089d689c7",
+    "new": "48897de8833f01750201f68975e48b77148b7f100f1f440000",
+    "section": ".text"
+   }
+  ],
+  "ok": true,
+  "vs_truth": {
+   "0": "5",
+   "1": "5",
+   "2": "5",
+   "3": "5",
+   "4": "5"
+  },
+  "vs_unpatched": {
+   "0": "5",
+   "1": "5",
+   "2": "5",
+   "3": "5",
+   "4": "5"
+  },
+  "summary": {
+   "0": "scenario 0: 3000 ticks (2883 playing), day 3, state playing, score 170, kills 6, built 3, techs 0, checks 0, state hash 50b7583a",
+   "1": "scenario 1: 3000 ticks (2871 playing), day 3, state playing, score 460, kills 22, built 6, techs 2, checks 0, state hash a36c3714",
+   "2": "scenario 2: 130 ticks (3729 playing), day 1, state playing, score 0, kills 0, built 1, techs 0, checks 0, state hash fd3e7a39",
+   "3": "scenario 3: 1796 ticks (2242 playing), day 2, state playing, score 80, kills 6, built 5, techs 0, checks 0, state hash 71b4860d",
+   "4": "scenario 4: 2400 ticks (2240 playing), day 2, state playing, score 390, kills 22, built 10, techs 1, checks 0, state hash 6dcae2d9"
+  }
+ },
+ {
+  "name": "B1",
+  "patches": [
+   {
+    "va": 1184616,
+    "file_offset": 136040,
+    "old": "711c0000",
+    "new": "e2380000",
+    "section": ".rodata"
+   },
+   {
+    "va": 1092051,
+    "file_offset": 43475,
+    "old": "488b45e8be008000004889c7e8c2feffff488b45e88b500c488b45e88b4808",
+    "new": "488b7de8be00800000833f01750201f6e8befeffff488b45e88b500c8b4808",
+    "section": ".text"
+   }
+  ],
+  "ok": true,
+  "vs_truth": {
+   "0": "126",
+   "1": "103",
+   "2": "828",
+   "3": "same",
+   "4": "138"
+  },
+  "vs_unpatched": {
+   "0": "5",
+   "1": "5",
+   "2": "5",
+   "3": "5",
+   "4": "5"
+  },
+  "summary": {
+   "0": "scenario 0: 3000 ticks (2883 playing), day 3, state playing, score 200, kills 5, built 4, techs 0, checks 0, state hash b1b496bc",
+   "1": "scenario 1: 3000 ticks (2871 playing), day 3, state playing, score 570, kills 37, built 5, techs 3, checks 0, state hash e6e7a5c5",
+   "2": "scenario 2: 130 ticks (3729 playing), day 1, state playing, score 0, kills 0, built 1, techs 0, checks 0, state hash 53ab2e6c",
+   "3": "scenario 3: 1796 ticks (2242 playing), day 2, state playing, score 55, kills 1, built 4, techs 0, checks 0, state hash baaa9c5e",
+   "4": "scenario 4: 2400 ticks (2240 playing), day 2, state playing, score 330, kills 21, built 9, techs 1, checks 0, state hash 7c6a66c3"
+  }
+ },
+ {
+  "name": "A2",
+  "patches": [
+   {
+    "va": 1105292,
+    "file_offset": 56716,
+    "old": "d1f8",
+    "new": "9090",
+    "section": ".text"
+   },
+   {
+    "va": 1092051,
+    "file_offset": 43475,
+    "old": "488b45e8be008000004889c7e8c2feffff488b45e88b500c488b45e88b4808488b45e88b401001c1488b45e889ce4889c7e8f3fcffff",
+    "new": "488b7de8be00800000833f01750201f6e8befeffff488b45e88b500c8b480803481089ce4889c7e8fdfcffff90909090909090909090",
+    "section": ".text"
+   }
+  ],
+  "ok": true,
+  "vs_truth": {
+   "0": "126",
+   "1": "103",
+   "2": "828",
+   "3": "same",
+   "4": "138"
+  },
+  "vs_unpatched": {
+   "0": "5",
+   "1": "5",
+   "2": "5",
+   "3": "5",
+   "4": "5"
+  },
+  "summary": {
+   "0": "scenario 0: 3000 ticks (2883 playing), day 3, state playing, score 200, kills 5, built 4, techs 0, checks 0, state hash b1b496bc",
+   "1": "scenario 1: 3000 ticks (2871 playing), day 3, state playing, score 570, kills 37, built 5, techs 3, checks 0, state hash e6e7a5c5",
+   "2": "scenario 2: 130 ticks (3729 playing), day 1, state playing, score 0, kills 0, built 1, techs 0, checks 0, state hash 53ab2e6c",
+   "3": "scenario 3: 1796 ticks (2242 playing), day 2, state playing, score 55, kills 1, built 4, techs 0, checks 0, state hash baaa9c5e",
+   "4": "scenario 4: 2400 ticks (2240 playing), day 2, state playing, score 330, kills 21, built 9, techs 1, checks 0, state hash 7c6a66c3"
+  }
+ },
+ {
+  "name": "B2",
+  "patches": [
+   {
+    "va": 1105081,
+    "file_offset": 56505,
+    "old": "8b05a9360100",
+    "new": "b8e238000090",
+    "section": ".text"
+   },
+   {
+    "va": 1092051,
+    "file_offset": 43475,
+    "old": "488b45e8be008000004889c7e8c2feffff488b45e88b500c488b45e88b4808488b45e88b4010",
+    "new": "488b7de8833f010f94c1be00800000d3e6e8bdfeffff488b45e88b500c8b48088b40100f1f00",
+    "section": ".text"
+   }
+  ],
+  "ok": true,
+  "vs_truth": {
+   "0": "126",
+   "1": "103",
+   "2": "828",
+   "3": "same",
+   "4": "138"
+  },
+  "vs_unpatched": {
+   "0": "5",
+   "1": "5",
+   "2": "5",
+   "3": "5",
+   "4": "5"
+  },
+  "summary": {
+   "0": "scenario 0: 3000 ticks (2883 playing), day 3, state playing, score 200, kills 5, built 4, techs 0, checks 0, state hash b1b496bc",
+   "1": "scenario 1: 3000 ticks (2871 playing), day 3, state playing, score 570, kills 37, built 5, techs 3, checks 0, state hash e6e7a5c5",
+   "2": "scenario 2: 130 ticks (3729 playing), day 1, state playing, score 0, kills 0, built 1, techs 0, checks 0, state hash 53ab2e6c",
+   "3": "scenario 3: 1796 ticks (2242 playing), day 2, state playing, score 55, kills 1, built 4, techs 0, checks 0, state hash baaa9c5e",
+   "4": "scenario 4: 2400 ticks (2240 playing), day 2, state playing, score 330, kills 21, built 9, techs 1, checks 0, state hash 7c6a66c3"
+  }
+ }
+]

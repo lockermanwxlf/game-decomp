@@ -15,3 +15,4 @@ runs/
 # Windows download metadata (copying files in from Windows)
 *:Zone.Identifier
 models/
+.claude/settings.local.json

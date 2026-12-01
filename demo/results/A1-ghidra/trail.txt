@@ -1,0 +1,50 @@
+  1  demo/q help
+  2  demo/q funcs
+  3  demo/q strings
+  4  demo/q refs 0x12154c
+  5  demo/q refs 0x121500
+  6  demo/q show FUN_00102238
+  7  demo/q show FUN_0010300e
+  8  demo/q show FUN_001098af
+  9  demo/q show FUN_0010a007
+ 10  demo/q show FUN_0010e919
+ 11  demo/q show FUN_0010dc9b
+ 12  demo/q show FUN_0010aaa9
+ 13  demo/q callers FUN_0010aaa9
+ 14  demo/q disasm FUN_0010dc9b
+ 15  demo/q bytes 0x121360 32
+ 16  demo/q refs 0x121368
+ 17  demo/q show FUN_0010a934
+ 18  demo/q show FUN_0010a8a6
+ 19  demo/q show FUN_0010a7a5
+ 20  demo/q disasm FUN_0010a934
+ 21  demo/q callers FUN_0010a8a6
+ 22  demo/q show FUN_001033bd
+ 23  demo/q callers FUN_0010a934
+ 24  demo/q show FUN_0010a6fc
+ 25  demo/q disasm FUN_0010a8a6
+ 26  demo/q refs 0x1c71
+ 27  demo/q callers FUN_0010dc9b
+ 28  demo/q callers FUN_0010e919
+ 29  demo/q show FUN_0010ddce
+ 30  demo/q show FUN_0010df50
+ 31  demo/q show FUN_0010e0dd
+ 32  demo/q show FUN_0010ab12
+ 33  demo/q callers FUN_0010ab12
+ 34  demo/q show FUN_0010b1f4
+ 35  demo/q show FUN_0010ae63
+ 36  demo/q show FUN_0010bb81
+ 37  demo/q bytes 0x121300 384
+ 38  demo/q refs 0x121348
+ 39  demo/q refs 0x121340
+ 40  demo/q refs 0x121344
+ 41  demo/q show FUN_0010d9be
+ 42  demo/q show FUN_0010b726
+ 43  demo/q show FUN_0010b884
+ 44  demo/q callers FUN_0010b726
+ 45  demo/q callers FUN_0010b884
+ 46  demo/q show FUN_001090a7
+ 47  demo/q patch 0x10dd87 c1ea1f01d0d1f8 d1f801c00f1f00
+ 48  demo/q patch 0x10a8b2 48897de88975e4488b45e88b5014488b45e88b401089d689c7 48897de8833f017502 01f68975e48b77148b7f100f1f440000
+ 49  demo/q patch 0x10a8b2 48897de88975e4488b45e88b5014488b45e88b401089d689c7 48897de8833f01750201f68975e48b77148b7f100f1f440000
+ 50  demo/q patches

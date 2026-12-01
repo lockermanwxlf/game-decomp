@@ -1,0 +1,63 @@
+{"t": 1796164111.245973, "tool": "Bash", "cmd": "demo/q help", "ok": true, "agent": "a77be674099f16916"}
+{"t": 1796164113.3267555, "tool": "Bash", "cmd": "demo/q funcs | head -100; demo/q funcs | wc -l; demo/q strings | head -80", "ok": false, "agent": "a77be674099f16916"}
+{"t": 1796164114.7856648, "tool": "Bash", "cmd": "demo/q funcs", "ok": true, "agent": "a77be674099f16916"}
+{"t": 1796164116.242578, "tool": "Bash", "cmd": "demo/q strings", "ok": true, "agent": "a77be674099f16916"}
+{"t": 1796164118.4600554, "tool": "Bash", "cmd": "demo/q show FUN_00102238", "ok": true, "agent": "a77be674099f16916"}
+{"t": 1796164122.5496693, "tool": "Bash", "cmd": "demo/q show FUN_0010300e", "ok": true, "agent": "a77be674099f16916"}
+{"t": 1796164126.5397353, "tool": "Bash", "cmd": "demo/q show FUN_001098af", "ok": true, "agent": "a77be674099f16916"}
+{"t": 1796164129.0728416, "tool": "Bash", "cmd": "demo/q show FUN_0010a007", "ok": true, "agent": "a77be674099f16916"}
+{"t": 1796164131.8526278, "tool": "Bash", "cmd": "demo/q show FUN_0010e919", "ok": true, "agent": "a77be674099f16916"}
+{"t": 1796164133.638804, "tool": "Bash", "cmd": "demo/q show FUN_0010dc9b", "ok": true, "agent": "a77be674099f16916"}
+{"t": 1796164137.5182352, "tool": "Bash", "cmd": "demo/q disasm FUN_0010dc9b", "ok": true, "agent": "a77be674099f16916"}
+{"t": 1796164138.4209561, "tool": "Bash", "cmd": "demo/q show FUN_0010aaa9", "ok": true, "agent": "a77be674099f16916"}
+{"t": 1796164142.432083, "tool": "Bash", "cmd": "demo/q show FUN_0010a934", "ok": true, "agent": "a77be674099f16916"}
+{"t": 1796164144.0066438, "tool": "Bash", "cmd": "demo/q bytes 0x121340 96", "ok": true, "agent": "a77be674099f16916"}
+{"t": 1796164144.426697, "tool": "Bash", "cmd": "demo/q refs 0x121368", "ok": true, "agent": "a77be674099f16916"}
+{"t": 1796164148.1805973, "tool": "Bash", "cmd": "demo/q bytes 0x121300 512", "ok": true, "agent": "a77be674099f16916"}
+{"t": 1796164156.1788702, "tool": "Bash", "cmd": "demo/q refs 0x121348", "ok": true, "agent": "a77be674099f16916"}
+{"t": 1796164157.064102, "tool": "Bash", "cmd": "demo/q refs 0x121340", "ok": true, "agent": "a77be674099f16916"}
+{"t": 1796164159.7966516, "tool": "Bash", "cmd": "demo/q show FUN_0010b726", "ok": true, "agent": "a77be674099f16916"}
+{"t": 1796164161.9554133, "tool": "Bash", "cmd": "demo/q show FUN_0010b884", "ok": true, "agent": "a77be674099f16916"}
+{"t": 1796164162.312781, "tool": "Bash", "cmd": "demo/q callers FUN_0010b726", "ok": true, "agent": "a77be674099f16916"}
+{"t": 1796164162.6833339, "tool": "Bash", "cmd": "demo/q callers FUN_0010b884", "ok": true, "agent": "a77be674099f16916"}
+{"t": 1796164166.2100449, "tool": "Bash", "cmd": "demo/q show FUN_0010d9be", "ok": true, "agent": "a77be674099f16916"}
+{"t": 1796164167.205673, "tool": "Bash", "cmd": "demo/q show FUN_0010bd96", "ok": true, "agent": "a77be674099f16916"}
+{"t": 1796164172.8327637, "tool": "Bash", "cmd": "demo/q show FUN_0010a8a6", "ok": true, "agent": "a77be674099f16916"}
+{"t": 1796164174.3510811, "tool": "Bash", "cmd": "demo/q show FUN_0010a6fc", "ok": true, "agent": "a77be674099f16916"}
+{"t": 1796164174.7385564, "tool": "Bash", "cmd": "demo/q show FUN_0010a7a5", "ok": true, "agent": "a77be674099f16916"}
+{"t": 1796164186.709676, "tool": "Bash", "cmd": "demo/q disasm FUN_001033bd", "ok": true, "agent": "a77be674099f16916"}
+{"t": 1796164188.138123, "tool": "Bash", "cmd": "demo/q show FUN_00103690", "ok": true, "agent": "a77be674099f16916"}
+{"t": 1796164188.5067735, "tool": "Bash", "cmd": "demo/q show FUN_00103484", "ok": true, "agent": "a77be674099f16916"}
+{"t": 1796164202.2200642, "tool": "Bash", "cmd": "demo/q show FUN_0010ddce", "ok": true, "agent": "a77be674099f16916"}
+{"t": 1796164203.9210224, "tool": "Bash", "cmd": "demo/q show FUN_0010df50", "ok": true, "agent": "a77be674099f16916"}
+{"t": 1796164204.295427, "tool": "Bash", "cmd": "demo/q show FUN_0010e0dd", "ok": true, "agent": "a77be674099f16916"}
+{"t": 1796164208.8511953, "tool": "Bash", "cmd": "demo/q show FUN_001090a7", "ok": true, "agent": "a77be674099f16916"}
+{"t": 1796164211.55874, "tool": "Bash", "cmd": "demo/q refs 0x1a2764", "ok": true, "agent": "a77be674099f16916"}
+{"t": 1796164222.8473144, "tool": "Bash", "cmd": "demo/q disasm FUN_0010a934", "ok": true, "agent": "a77be674099f16916"}
+{"t": 1796164223.709017, "tool": "Bash", "cmd": "demo/q disasm FUN_0010a8a6", "ok": true, "agent": "a77be674099f16916"}
+{"t": 1796164248.4008627, "tool": "Bash", "cmd": "demo/q refs 0x121360", "ok": true, "agent": "a77be674099f16916"}
+{"t": 1796164250.4666073, "tool": "Bash", "cmd": "demo/q callers FUN_0010a8a6", "ok": true, "agent": "a77be674099f16916"}
+{"t": 1796164250.8284407, "tool": "Bash", "cmd": "demo/q callers FUN_0010a934", "ok": true, "agent": "a77be674099f16916"}
+{"t": 1796164251.2370179, "tool": "Bash", "cmd": "demo/q callers FUN_0010aaa9", "ok": true, "agent": "a77be674099f16916"}
+{"t": 1796164254.3793983, "tool": "Bash", "cmd": "demo/q show FUN_0010ab71", "ok": true, "agent": "a77be674099f16916"}
+{"t": 1796164256.313387, "tool": "Bash", "cmd": "demo/q show FUN_0010ab12", "ok": true, "agent": "a77be674099f16916"}
+{"t": 1796164256.660932, "tool": "Bash", "cmd": "demo/q callers FUN_0010ab12", "ok": true, "agent": "a77be674099f16916"}
+{"t": 1796164258.3462036, "tool": "Bash", "cmd": "demo/q show FUN_0010ae63", "ok": true, "agent": "a77be674099f16916"}
+{"t": 1796164260.370829, "tool": "Bash", "cmd": "demo/q show FUN_0010bb81", "ok": true, "agent": "a77be674099f16916"}
+{"t": 1796164260.7656975, "tool": "Bash", "cmd": "demo/q show FUN_0010b1f4", "ok": true, "agent": "a77be674099f16916"}
+{"t": 1796164277.8547926, "tool": "Bash", "cmd": "demo/q refs 0x1a2770", "ok": true, "agent": "a77be674099f16916"}
+{"t": 1796164278.722998, "tool": "Bash", "cmd": "demo/q show FUN_001033e0", "ok": true, "agent": "a77be674099f16916"}
+{"t": 1796164286.3016665, "tool": "Bash", "cmd": "demo/q show FUN_0011fca6", "ok": true, "agent": "a77be674099f16916"}
+{"t": 1796164289.7049823, "tool": "Bash", "cmd": "demo/q lift FUN_0010dc9b", "ok": true, "agent": "a77be674099f16916"}
+{"t": 1796164298.499048, "tool": "Bash", "cmd": "demo/q lift FUN_0010a934", "ok": true, "agent": "a77be674099f16916"}
+{"t": 1796164304.5110085, "tool": "Bash", "cmd": "demo/q lift FUN_0010a7a5", "ok": true, "agent": "a77be674099f16916"}
+{"t": 1796164313.2785592, "tool": "Bash", "cmd": "demo/q bytes 0x10a9d3 49", "ok": true, "agent": "a77be674099f16916"}
+{"t": 1796164345.0689225, "tool": "Bash", "cmd": "demo/q patch 0x121368 711c0000 e2380000", "ok": true, "agent": "a77be674099f16916"}
+{"t": 1796164346.564496, "tool": "Bash", "cmd": "demo/q patch 0x10a9d3 488b45e8be00800000488 9c7e8c2feffff488b45e88b500c488b45e88b4808 x", "ok": true, "agent": "a77be674099f16916"}
+{"t": 1796164348.703182, "tool": "Bash", "cmd": "demo/q patch 0x10a9d3 488b45e8be00800000488 9c7 x", "ok": true, "agent": "a77be674099f16916"}
+{"t": 1796164352.0126233, "tool": "Bash", "cmd": "demo/q patch 0x10a9d3 488b45e8be00800000488 9c7e8c2feffff488b45e88b500c488b45e88b4808 488b7de8be00800000833f017502 01f6e8befeffff488b45e88b500c8b4808", "ok": true, "agent": "a77be674099f16916"}
+{"t": 1796164354.7462497, "tool": "Bash", "cmd": "demo/q patch 0x10a9d3 488b45e8be0080000048 89c7e8c2feffff488b45e88b500c488b45e88b4808 488b7de8be00800000833f0175 0201f6e8befeffff488b45e88b500c8b4808", "ok": true, "agent": "a77be674099f16916"}
+{"t": 1796164357.5064445, "tool": "Bash", "cmd": "demo/q patch 0x10a9d3 488b45e8be0080000048\u200b89c7e8c2feffff488b45e88b500c488b45e88b4808 488b7de8be00800000833f01750201f6e8befeffff488b45e88b500c8b4808", "ok": false, "agent": "a77be674099f16916"}
+{"t": 1796164362.3705277, "tool": "Bash", "cmd": "demo/q patch 0x10a9d3 488b45e8be008000004889c7e8c2feffff488b45e88b500c488b45e88b4808 488b7de8be00800000833f01750201f6e8befeffff488b45e88b500c8b4808", "ok": true, "agent": "a77be674099f16916"}
+{"t": 1796164364.1646037, "tool": "Bash", "cmd": "demo/q patches", "ok": true, "agent": "a77be674099f16916"}
+{"t": 1796164387.5485466, "tool": "SubagentHandback", "cmd": "", "ok": true, "agent": "a77be674099f16916"}

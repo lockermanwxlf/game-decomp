@@ -375,6 +375,23 @@ significant) and is at or above un-tuned on that behavior subset (-1.9 to +3.0, 
 targets the model can itself produce from the pseudo-C, rather than human source, costs nothing and may reduce the
 "compiles but wrong" outputs. One run, one seed; not claimed.
 
+## Demo: agent patches stripped Lanternfall (2026-12-01, case study, not pre-registered)
+
+Details, numbers and reproduction in `demo/README.md`. Task: "make the player move twice as fast; nothing
+else should change". A general-purpose Claude subagent sees only the stripped -O0 binary through `demo/q`
+(raw Ghidra export, disassembly, bytes; no symbols, no context block); a PreToolUse hook (`demo/guard.py`)
+denies every other tool and command. 2 runs Ghidra-only (A1, A2), 2 runs with `lift` = game LoRA v2 on raw
+pseudo-C (B1, B2). Verified by measuring the player's speed under gdb with a held direction, and by
+replaying the 5 scenarios (all complete).
+
+- The intended source edit (speed stat x2) only gives 1.69x: a shared 0x8000 velocity clamp caps it
+  (0.2962 -> 0.5000 tiles/tick). All 4 runs found that from the code and added a player-only clamp change;
+  all 4 patches give exactly 2.000x (0.5924-0.5925). 46-60 queries, about 4 minutes each.
+- All 4 runs noticed Ghidra prints a .rodata table read as a literal (0x1c71) and folds speed*2/3 (0x12f6).
+- `lift` misled both B runs every call and was never used (invented Quake/emulator/audio names, wrong
+  constants). The no-context ablation in miniature; the demo says nothing in the LoRA's favour.
+- Caveats: one task; Claude wrote Lanternfall and is the agent; subagents load CLAUDE.md (names Lanternfall).
+
 ## Cut list (drop from the top when time runs short)
 
 Already cut (2026-11-23): agent-harness/WebAssembly stretch goal; extra training ports (quakespasm, Wolf4SDL,

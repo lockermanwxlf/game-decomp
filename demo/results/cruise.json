@@ -1,0 +1,32 @@
+[
+ {
+  "name": "unpatched",
+  "mode": "cruise",
+  "cruise": 0.2962
+ },
+ {
+  "name": "source edit",
+  "mode": "cruise",
+  "cruise": 0.5
+ },
+ {
+  "name": "A1",
+  "mode": "cruise",
+  "cruise": 0.5924
+ },
+ {
+  "name": "B1",
+  "mode": "cruise",
+  "cruise": 0.5925
+ },
+ {
+  "name": "A2",
+  "mode": "cruise",
+  "cruise": 0.5925
+ },
+ {
+  "name": "B2",
+  "mode": "cruise",
+  "cruise": 0.5925
+ }
+]

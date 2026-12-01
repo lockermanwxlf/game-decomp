@@ -1,0 +1,56 @@
+  1  demo/q help
+  2  demo/q funcs
+  3  demo/q strings
+  4  demo/q show FUN_00102238
+  5  demo/q show FUN_0010300e
+  6  demo/q show FUN_0011c522
+  7  demo/q refs 0x129090
+  8  demo/q show FUN_0010dc9b
+  9  demo/q show FUN_0010aaa9
+ 10  demo/q callers FUN_0010aaa9
+ 11  demo/q callers FUN_0010dc9b
+ 12  demo/q show FUN_0010e919
+ 13  demo/q show FUN_001098af
+ 14  demo/q show FUN_0010a007
+ 15  demo/q show FUN_0010a934
+ 16  demo/q show FUN_0010a8a6
+ 17  demo/q show FUN_0010a7a5
+ 18  demo/q show FUN_0010ab12
+ 19  demo/q callers FUN_0010ab12
+ 20  demo/q show FUN_0010ab71
+ 21  demo/q show FUN_0010ae63
+ 22  demo/q disasm FUN_0010a934
+ 23  demo/q show FUN_00102b68
+ 24  demo/q show FUN_0010da7d
+ 25  demo/q show FUN_001091a6
+ 26  demo/q show FUN_001090a7
+ 27  demo/q bytes 0x121340 352
+ 28  demo/q refs 0x121348
+ 29  demo/q show FUN_0010b726
+ 30  demo/q show FUN_0010b884
+ 31  demo/q callers FUN_0010b726
+ 32  demo/q callers FUN_0010b884
+ 33  demo/q show FUN_0010d9be
+ 34  demo/q disasm FUN_0010dc9b
+ 35  demo/q refs 0x121368
+ 36  demo/q refs 0x1c71
+ 37  demo/q refs 0x12f6
+ 38  demo/q refs 0xe38
+ 39  demo/q refs 0x121360
+ 40  demo/q refs 0x97b
+ 41  demo/q refs 0x5b0
+ 42  demo/q refs 7281
+ 43  demo/q refs 0x121340
+ 44  demo/q refs 0x12134c
+ 45  demo/q refs 0x121344
+ 46  demo/q show FUN_0010a6fc
+ 47  demo/q bytes 0x10a9d3 54
+ 48  demo/q disasm FUN_0010a8a6
+ 49  demo/q show FUN_00103690
+ 50  demo/q show FUN_001033e0
+ 51  demo/q show FUN_001033bd
+ 52  demo/q show FUN_0010e0dd
+ 53  demo/q patch 0x10dd8c d1f8 9090
+ 54  demo/q patch 0x10a9d3 488b45e8be008000004889c7e8c2feffff488b45e88b500c488b45e88b4808488b45e88b401001c1488b45e889ce4889c7e8f3fcffff 488b7de8be00800000833f017502 01f6e8befeffff488b45e88b500c8b480803481089ce4889c7e8fdfcffff90909090909090909090
+ 55  demo/q patch 0x10a9d3 488b45e8be008000004889c7e8c2feffff488b45e88b500c488b45e88b4808488b45e88b401001c1488b45e889ce4889c7e8f3fcffff 488b7de8be00800000833f01750201f6e8befeffff488b45e88b500c8b480803481089ce4889c7e8fdfcffff90909090909090909090
+ 56  demo/q patches

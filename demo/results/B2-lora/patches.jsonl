@@ -1,0 +1,2 @@
+{"va": 1105081, "file_offset": 56505, "old": "8b05a9360100", "new": "b8e238000090", "section": ".text"}
+{"va": 1092051, "file_offset": 43475, "old": "488b45e8be008000004889c7e8c2feffff488b45e88b500c488b45e88b4808488b45e88b4010", "new": "488b7de8833f010f94c1be00800000d3e6e8bdfeffff488b45e88b500c8b48088b40100f1f00", "section": ".text"}
