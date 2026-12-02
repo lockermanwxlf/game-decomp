@@ -375,6 +375,28 @@ significant) and is at or above un-tuned on that behavior subset (-1.9 to +3.0, 
 targets the model can itself produce from the pseudo-C, rather than human source, costs nothing and may reduce the
 "compiles but wrong" outputs. One run, one seed; not claimed.
 
+## Pre-registered before running: H3 frontier run (2026-12-01)
+
+Written before any function was sampled or any frontier output seen. **Model:** Claude Opus 5.5 (`claude-opus-5-5`)
+as Claude Code subagents ("tool-less": a PreToolUse hook, `demo/guard.py` in `h3` mode, lets a subagent read only
+its own batch file and write only its own answer files; no compiler, no source, no search, no feedback).
+**Functions:** seeded random sample (seed 0) of 100 functions per test set and opt level (Doom -O0, Doom -O2,
+Lanternfall -O0, Lanternfall -O2; 400 total) from the v2 function sets (prompts that fit 4096 tokens for every
+v2 model). **Input:** the exact v2 prompt every other v2 model got (`runs/prompts-v2`, context v2), preceded by
+the same 3 few-shot examples for every function (fixed, drawn from the *training* pairs `data/pairs-v2/train`,
+seed 0: one -O0, one -O2, one -O3) and a fixed instruction to output only the function definition. 10 functions
+per subagent (same game and opt level), each answered independently; one attempt per function. **Deviation from
+decision 7:** decoding cannot be set to greedy for subagents (default sampling). **Scoring:** the same
+splice-and-rebuild scorer as every other system; a missing or unextractable answer counts as not compiling.
+
+**H3 test.** Lead = frontier − un-tuned 9B-v2 (context v2), paired on the sampled functions, pooled over -O0
+and -O2 (200 functions per game). Primary metric: asm exact; secondary: behavior (replay-covered functions,
+non-compiling = fail) and compiles. **H3 is supported if lead(Doom) − lead(Lanternfall) > 0 on asm exact with
+a 95% bootstrap CI excluding 0** (functions resampled within each game, 10,000 resamples, seed 0). The same
+difference is also reported against game LoRA v2. Memorization signal reported per game: share of frontier
+outputs equal to the original source modulo whitespace and comments. Caveat stated up front: subagents load
+the project `CLAUDE.md`, which names both test games (no code).
+
 ## Demo: agent patches stripped Lanternfall (2026-12-01, case study, not pre-registered)
 
 Details, numbers and reproduction in `demo/README.md`. Task: "make the player move twice as fast; nothing
