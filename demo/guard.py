@@ -5,7 +5,7 @@ calls (payloads with an agent_id) and only while data/demo/active exists; otherw
 and normal permissions apply. data/demo/active is a JSON object; its "mode" picks the allowed set:
 
   "demo" (default)  Bash running exactly `demo/q` + plain words (no quotes, pipes, redirects, $, ;, &)
-  "h3"              Read of data/h3/batches/bNN.md, Write of data/h3/out/bNN/I.c, nothing else
+  "h3"              Read of data/h3/batches[-MODEL]/bNN.md, Write of data/h3/out[-MODEL]/bNN/I.c, nothing else
 
 The subagent's final hand-back is always allowed. Every decision is appended to data/demo/guard.log.
 """
@@ -18,8 +18,8 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parent.parent
 ACTIVE = REPO / "data/demo/active"
 Q_CMD = re.compile(r"(\./)?demo/q( [A-Za-z0-9_.:+-]+)*")
-H3_READ = re.compile(re.escape(str(REPO)) + r"/data/h3/batches/b\d+\.md")
-H3_WRITE = re.compile(re.escape(str(REPO)) + r"/data/h3/out/b\d+/\d+\.c")
+H3_READ = re.compile(re.escape(str(REPO)) + r"/data/h3/batches(-[a-z]+)?/b\d+\.md")
+H3_WRITE = re.compile(re.escape(str(REPO)) + r"/data/h3/out(-[a-z]+)?/b\d+/\d+\.c")
 
 p = json.load(sys.stdin)
 agent = p.get("agent_id") or p.get("agent_type")

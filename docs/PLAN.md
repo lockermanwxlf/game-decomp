@@ -408,6 +408,21 @@ original source modulo whitespace/comments (median 21-23 lines; 9B models: 2-4),
 ("written largely from recall"). The frontier model is still far ahead on unseen code: +26 exact, +45 behavior.
 Caveats: sampling not greedy; CLAUDE.md visible to subagents; Claude wrote Lanternfall (same model family).
 
+## Pre-registered before running: H3 model-size sweep (2026-12-02, exploratory)
+
+Written before any Sonnet or Haiku output was produced. **Models:** Claude Sonnet 5.5 and Claude Haiku 5.5 as
+Claude Code subagents (`model: sonnet` / `model: haiku`; the model ID each subagent actually ran is read from its
+transcript metadata and reported). **Everything else is the H3 run unchanged:** same 400 functions, same batch
+text and 3 few-shot examples (batch files identical to Opus's except the answer paths), same tool-less guard,
+same subagent prompt, one attempt, same scorer, same analysis (`frontier analyze --model sonnet|haiku` ->
+`docs/H3-sonnet.md`, `docs/H3-haiku.md`). Exploratory: no new hypothesis; reported whatever the outcome.
+**Readouts, per model:** (1) memorization: share of Doom answers equal to the original source modulo
+whitespace/comments, next to Lanternfall's; (2) the H3 DiD on asm exact vs un-tuned 9B-v2 with its CI (does H3
+hold at each size?); (3) lead over un-tuned 9B-v2 and over game LoRA v2 on Lanternfall alone (pooled -O0+-O2,
+asm exact and behavior, 95% CI), i.e. does a smaller general model beat the 9B decompiler on unseen code.
+Expectation written down, not tested: Doom verbatim share falls with model size faster than Lanternfall's.
+Same caveats as H3 (non-greedy sampling, CLAUDE.md visible, Claude wrote Lanternfall).
+
 ## Demo: agent patches stripped Lanternfall (2026-12-01, case study, not pre-registered)
 
 Details, numbers and reproduction in `demo/README.md`. Task: "make the player move twice as fast; nothing
