@@ -26,9 +26,13 @@ from gamedecomp.join import load
 from gamedecomp.prompts import MAX_TOKENS
 
 
-def complete(url: str, model: str, prompt: str, max_tokens: int, timeout: float = 600) -> dict:
-    body = json.dumps({"model": model, "prompt": prompt, "max_tokens": max_tokens,
-                       "temperature": 0.0, "top_p": 1.0, "n": 1}).encode()
+def complete(url: str, model: str, prompt: str, max_tokens: int, timeout: float = 600,
+             temperature: float = 0.0, top_p: float = 1.0, seed: int | None = None) -> dict:
+    req_body = {"model": model, "prompt": prompt, "max_tokens": max_tokens,
+                "temperature": temperature, "top_p": top_p, "n": 1}
+    if seed is not None:                            # per-request seed: sampled retries are reproducible
+        req_body["seed"] = seed
+    body = json.dumps(req_body).encode()
     req = urllib.request.Request(f"{url}/v1/completions", body, {"Content-Type": "application/json"})
     with urllib.request.urlopen(req, timeout=timeout) as resp:
         out = json.load(resp)

@@ -464,6 +464,14 @@ original function body is shown. **Readouts** (`docs/RETRY.md`, paired bootstrap
 retries?); (3) the same pooled over the four sets. No hypothesis is claimed; expectation written down: retries
 raise compiles for both models clearly, asm exact much less, and shrink the LoRA's compile lead.
 
+**Added 2026-12-02 during the greedy run, before running it: exploratory sampled-retry variant.** Seen so far
+(un-tuned 9B-v2, Doom -O0 round 1): 156/218 greedy retries repeat the failed function byte for byte and 185/218
+hit the same first error; 14/218 compile. Greedy decoding plus a feedback format the model was never trained on
+mostly reproduces the previous answer. Variant: identical protocol and prompts, but each retry is sampled
+(temperature 0.8 as in H4's sampling, top_p 0.95, per-request seed = crc32 of function key and round), up to 2
+rounds, same two models and sets (`retry run --temperature 0.8` -> `runs/retry-s08-*`, `docs/RETRY-sampled.md`).
+Same readouts. Exploratory and labeled as such; the greedy run stays the pre-registered result.
+
 ## Demo: agent patches stripped Lanternfall (2026-12-01, case study, not pre-registered)
 
 Details, numbers and reproduction in `demo/README.md`. Task: "make the player move twice as fast; nothing
