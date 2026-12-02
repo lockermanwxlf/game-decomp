@@ -445,6 +445,25 @@ it still produces behaviorally correct code far more often. Haiku's Doom lead (+
 says partial recall (names, structure) helps even when the text isn't reproduced. Full tables: `docs/H3-sonnet.md`,
 `docs/H3-haiku.md`. Same caveats as H3.
 
+## Pre-registered before running: compile-feedback retries (2026-12-02)
+
+Written before any retry was generated. Decision 7's optional setting, reported separately from the one-attempt
+main comparison. **Models:** un-tuned 9B-v2 (context v2, `runs/9b-v2-ctx2`) and 9B-v2 + game LoRA v2
+(`runs/game-lora-v2`), one vLLM server (LoRA via `--lora-modules`), greedy. **Functions:** all functions of the v2
+sets (Doom/Lanternfall x -O0/-O2); only those whose one-attempt candidate does not compile are retried. **Rounds:**
+up to 2 extra attempts (3 in total). **Prompt for attempt k+1** (`gamedecomp.retry`): the unchanged Ref prompt, then
+the model's previous function (or its raw output if no function was extracted), then
+`# This source code does not compile:` / `# <first compiler error, path and line numbers removed>` /
+`# What is the source code?`. Only the latest attempt is shown. If the prompt no longer leaves room for a
+completion as long as the original fit rule allowed (target tokens + EOS within 4096), the function keeps its failed
+candidate and is counted ("no room"). Every round is scored by the unchanged splice-and-rebuild scorer. The compiler
+error comes from building in the original source tree, i.e. the same build the scorer uses; nothing from the
+original function body is shown. **Readouts** (`docs/RETRY.md`, paired bootstrap, 10,000 resamples, seed 0):
+(1) per model and set, gain from retries in compiles, asm exact and behavior (replay-covered, non-compiling = fail);
+(2) game LoRA v2 − un-tuned 9B-v2 with 1 attempt vs with up to 3 (does the LoRA's compile advantage survive
+retries?); (3) the same pooled over the four sets. No hypothesis is claimed; expectation written down: retries
+raise compiles for both models clearly, asm exact much less, and shrink the LoRA's compile lead.
+
 ## Demo: agent patches stripped Lanternfall (2026-12-01, case study, not pre-registered)
 
 Details, numbers and reproduction in `demo/README.md`. Task: "make the player move twice as fast; nothing
