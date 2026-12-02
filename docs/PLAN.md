@@ -309,7 +309,7 @@ Each task lists the evidence that counts as done.
    Start with ioq3 + yquake2 (C, cmake/make, least friction); add C++ ports after.
 9. ~~**Game LoRA on 9B-v2**~~ Done (bf16 LoRA, not QLoRA; v1 negative, v2 post-hoc variant). Score on both test sets.
 10. ~~**Controls**~~ Done: non-game LoRA (decompile-ghidra-100k subsample, same size), then Yi-Coder-9B + game LoRA.
-11. **Frontier baseline**: ~200 functions per test set, same input and context.
+11. ~~**Frontier baseline**~~ Done 2026-12-01: 200 functions per test set, Claude Opus 5.5 tool-less subagents; H3 supported (see H3 sections below).
 12. **Analysis**: model × opt level × test set table with bootstrap CIs; readability metrics; figures.
     Done 2026-12-01: `gamedecomp.stats` -> `docs/STATS.md` (paired bootstrap, 10k resamples), `gamedecomp.figures` ->
     `docs/figures/` (fig1 main, fig2 -O0 vs -O2, fig3 compile-error types v1 vs v2). Readability: cut.
@@ -396,6 +396,17 @@ a 95% bootstrap CI excluding 0** (functions resampled within each game, 10,000 r
 difference is also reported against game LoRA v2. Memorization signal reported per game: share of frontier
 outputs equal to the original source modulo whitespace and comments. Caveat stated up front: subagents load
 the project `CLAUDE.md`, which names both test games (no code).
+
+**H3 result (2026-12-01): supported** (`docs/H3.md`). 400/400 answers extracted; guard log: 481 calls, all
+allowed (40 batch reads, 401 writes, 40 hand-backs), none denied. Claude Opus 5.5, 3-shot (compiles / asm exact /
+behavior): Doom -O0 100 / 97 / 100%, Doom -O2 99 / 94 / 100%, Lanternfall -O0 94 / 49 / 91%, Lanternfall -O2
+94 / 61 / 91% (un-tuned 9B-v2 on the same functions: 62/16/31, 49/18/27, 78/33/55, 70/25/38). Lead over un-tuned
+9B-v2 on asm exact: Doom +78.5, Lanternfall +26.0; **DiD +52.5 [+43.0, +61.5]**. Also significant vs game LoRA v2
+(+60.5) and on behavior (+26.1) and compiles (+24.0). Memorization: 84/100 and 88/100 Doom answers equal the
+original source modulo whitespace/comments (median 21-23 lines; 9B models: 2-4), vs 25 and 22 on Lanternfall
+(median 6 lines, short functions recoverable from the pseudo-C; 9B models: 6-7). Subagents said so themselves
+("written largely from recall"). The frontier model is still far ahead on unseen code: +26 exact, +45 behavior.
+Caveats: sampling not greedy; CLAUDE.md visible to subagents; Claude wrote Lanternfall (same model family).
 
 ## Demo: agent patches stripped Lanternfall (2026-12-01, case study, not pre-registered)
 
