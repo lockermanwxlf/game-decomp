@@ -487,7 +487,7 @@ Why: the models ignore the feedback. Of the first-round retries, 67% (un-tuned) 
 function byte for byte under greedy decoding, and 84% / 82% fail with the same first error; sampling at T=0.8 lowers
 the exact repeats to 39% / 57% but the same-error rate stays at 79% / 78%. Neither model was trained on a feedback
 format, and many errors name things the prompt never shows (file-static variables such as Doom's `fuck` counter in
-`AM_drawFline`), which no retry can fix. 64 (un-tuned) / 38 (LoRA) failing functions had no room for a retry.
+`AM_drawFline`), which no retry can fix. 54 (un-tuned) / 38 (LoRA) failing functions had no room for a retry (greedy run).
 The game LoRA's lead over un-tuned 9B-v2 survives retries in every set where it was significant: pooled compiles
 +11.1 -> +9.7 (greedy) / +9.5 (sampled), asm exact +3.2 -> +2.8 / +2.5, behavior +5.7 -> +4.5 / +4.0, all CIs > 0.
 Expectation written down beforehand ("retries raise compiles clearly") was wrong; the lead did shrink slightly.
