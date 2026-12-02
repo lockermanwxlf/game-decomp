@@ -472,6 +472,28 @@ mostly reproduces the previous answer. Variant: identical protocol and prompts, 
 rounds, same two models and sets (`retry run --temperature 0.8` -> `runs/retry-s08-*`, `docs/RETRY-sampled.md`).
 Same readouts. Exploratory and labeled as such; the greedy run stays the pre-registered result.
 
+**Compile-feedback retry result (2026-12-02): retries barely help** (`docs/RETRY.md`, sampled variant
+`docs/RETRY-sampled.md`). Pooled over the four v2 sets (2,225 functions per model), gain from up to 2 extra attempts:
+
+| | compiles | asm exact | behavior |
+|---|---|---|---|
+| un-tuned 9B-v2, greedy retries | +2.3 [+1.7, +3.0] | +0.7 [+0.4, +1.1] | +1.6 [+1.0, +2.3] |
+| game LoRA v2, greedy retries | +0.9 [+0.5, +1.3] | +0.3 [+0.1, +0.6] | +0.5 [+0.1, +0.8] |
+| un-tuned 9B-v2, sampled retries (exploratory) | +3.1 [+2.4, +3.8] | +0.9 [+0.5, +1.3] | +2.3 [+1.5, +3.0] |
+| game LoRA v2, sampled retries (exploratory) | +1.5 [+1.0, +2.0] | +0.3 [+0.1, +0.5] | +0.6 [+0.3, +1.0] |
+
+All gains are significant but small; the largest single-set gain is +5.0 compiles (un-tuned, Lanternfall -O2, greedy).
+Why: the models ignore the feedback. Of the first-round retries, 67% (un-tuned) / 72% (LoRA) repeat the failed
+function byte for byte under greedy decoding, and 84% / 82% fail with the same first error; sampling at T=0.8 lowers
+the exact repeats to 39% / 57% but the same-error rate stays at 79% / 78%. Neither model was trained on a feedback
+format, and many errors name things the prompt never shows (file-static variables such as Doom's `fuck` counter in
+`AM_drawFline`), which no retry can fix. 64 (un-tuned) / 38 (LoRA) failing functions had no room for a retry.
+The game LoRA's lead over un-tuned 9B-v2 survives retries in every set where it was significant: pooled compiles
++11.1 -> +9.7 (greedy) / +9.5 (sampled), asm exact +3.2 -> +2.8 / +2.5, behavior +5.7 -> +4.5 / +4.0, all CIs > 0.
+Expectation written down beforehand ("retries raise compiles clearly") was wrong; the lead did shrink slightly.
+For the report: one paragraph + this table; with an off-the-shelf Ref model, compile feedback needs a model trained to
+use it (or a model that follows instructions, cf. H3), not just a retry loop.
+
 ## Demo: agent patches stripped Lanternfall (2026-12-01, case study, not pre-registered)
 
 Details, numbers and reproduction in `demo/README.md`. Task: "make the player move twice as fast; nothing
@@ -495,7 +517,7 @@ Already cut (2026-11-23): agent-harness/WebAssembly stretch goal; extra training
 OpenJK, dxx-rebirth, Vanilla-Conquer -- training is ioq3 + yquake2 only, a stated limitation: one engine
 family); clang builds; -O1/-O3 on the test sets (H2 tested as -O0 vs -O2).
 
-Not cut (Jake, 2026-11-30): compile-feedback retries (decision 7's optional separate setting) are still open.
+Not cut (Jake, 2026-11-30): compile-feedback retries (decision 7's optional separate setting). Done 2026-12-02, see the retry result below.
 
 Next, in order:
 1. LLM-judge readability (200-fn sample)
