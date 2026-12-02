@@ -423,6 +423,28 @@ asm exact and behavior, 95% CI), i.e. does a smaller general model beat the 9B d
 Expectation written down, not tested: Doom verbatim share falls with model size faster than Lanternfall's.
 Same caveats as H3 (non-greedy sampling, CLAUDE.md visible, Claude wrote Lanternfall).
 
+**H3 model-size sweep result (2026-12-02).** 400/400 answers extracted per model; every subagent transcript
+records the intended model (40 batches `claude-haiku-5-5`, 40 `claude-sonnet-5-5`). Guard: 968 calls allowed, 3
+denied (2 task-list tool calls, 1 Edit that the subagent redid as a Write). Per set, compiles / asm exact / behavior
+(%), and verbatim = answers equal to the original source modulo whitespace/comments:
+
+| model | Doom -O0 | Doom -O2 | LF -O0 | LF -O2 | verbatim Doom / LF (of 200) |
+|---|---|---|---|---|---|
+| Opus 5.5 | 100/97/100 | 99/94/100 | 94/49/91 | 94/61/91 | 172 / 47 |
+| Sonnet 5.5 | 98/89/100 | 96/84/96 | 87/45/80 | 83/48/79 | 140 / 31 |
+| Haiku 5.5 | 93/53/94 | 89/54/93 | 84/25/80 | 67/26/60 | 42 / 14 |
+| un-tuned 9B-v2 | 62/16/31 | 49/18/27 | 78/33/55 | 70/25/38 | (2-4 / 6-7 per set) |
+
+(1) Memorization falls with size, much faster on Doom: verbatim Doom 86% -> 70% -> 21%, Lanternfall 24% -> 16% -> 7%.
+(2) The H3 DiD on asm exact vs un-tuned 9B-v2 is significant at every size: Opus +52.5 [+43.0, +61.5], Sonnet +52.0
+[+42.5, +61.5], Haiku +40.0 [+30.5, +50.0]. (3) Lanternfall only, pooled lead (asm exact / behavior): Sonnet vs
+un-tuned +17.5* / +33.2*, vs game LoRA v2 +12.0* / +24.1*; **Haiku vs un-tuned -3.5 [-10.0, +3.0] / +23.6*, vs game
+LoRA v2 -9.0 [-15.0, -3.0]* / +14.6***; compiles: Haiku vs game LoRA -8.0*. So on unseen code the smallest Claude
+model no longer beats the 9B decompilers on exact reconstruction (the game LoRA is significantly ahead of it), but
+it still produces behaviorally correct code far more often. Haiku's Doom lead (+36.5 exact) with only 21% verbatim
+says partial recall (names, structure) helps even when the text isn't reproduced. Full tables: `docs/H3-sonnet.md`,
+`docs/H3-haiku.md`. Same caveats as H3.
+
 ## Demo: agent patches stripped Lanternfall (2026-12-01, case study, not pre-registered)
 
 Details, numbers and reproduction in `demo/README.md`. Task: "make the player move twice as fast; nothing
