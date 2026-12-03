@@ -38,7 +38,7 @@ def pooled(systems):
     return {d: (100 * t[0] / t[2], 100 * t[1] / t[2], 100 * t[3] / t[4]) for d, t in tot.items()}
 
 
-def table_png(path, header, rows, bold_max=False):
+def table_png(path, header, rows, bold_max=False, groups=None):
     """Plain light table: bold header, thin rules, no other text; bold_max bolds the best value per column."""
     reg = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", 30)
     bold = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 30)
@@ -49,10 +49,16 @@ def table_png(path, header, rows, bold_max=False):
     widths = [max(d0.textlength(r[c], font=bold if i == 0 else reg) for i, r in enumerate(cells)) + 56
               for c in range(len(header))]
     RH, PAD = 66, 20
-    img = Image.new("RGB", (int(sum(widths)) + 2 * PAD, RH * len(cells) + 2 * PAD), "white")
+    G = RH if groups else 0                       # optional row of group labels spanning columns
+    img = Image.new("RGB", (int(sum(widths)) + 2 * PAD, RH * len(cells) + 2 * PAD + G), "white")
     d = ImageDraw.Draw(img)
+    if groups:                                    # [(label, first col, last col)]
+        for label, c0, c1 in groups:
+            x0, x1 = PAD + sum(widths[:c0]), PAD + sum(widths[:c1 + 1])
+            d.text(((x0 + x1) / 2, PAD + G / 2), label, font=bold, fill=INK, anchor="mm")
+            d.line((x0 + 14, PAD + G - 6, x1 - 14, PAD + G - 6), fill="#8c959f", width=2)
     for i, r in enumerate(cells):
-        y = PAD + i * RH
+        y = PAD + G + i * RH
         x = PAD
         for c, txt in enumerate(r):
             pos, anchor = ((x + 16, "lm") if c == 0 else (x + widths[c] / 2, "mm"))
@@ -62,8 +68,37 @@ def table_png(path, header, rows, bold_max=False):
     img.save(path)
 
 
+FRONTIER = [("9b-v2-ctx2", "9B-v2"), ("game-lora-v2", "9B-v2 + game LoRA"), ("frontier-haiku", "Claude Haiku 5.5"),
+            ("frontier-sonnet", "Claude Sonnet 5.5"), ("frontier", "Claude Opus 5.5")]
+
+
+def frontier_table():
+    """H3 sample: 100 functions per game and opt level (200 per game), the same functions for every system."""
+    res = {d: {} for d, _ in FRONTIER}
+    for game in ("doom", "lanternfall"):
+        executed = set(json.load(open(REPO / GAMES[game][1])))
+        for d, _ in FRONTIER:
+            ex = cov = passed = n = 0
+            for opt in ("O0", "O2"):
+                keys = set(rows_for("frontier", game, opt))
+                r = rows_for(d, game, opt)
+                for k in keys:
+                    n += 1; ex += bool(r[k]["asm_exact"])
+                    if k[1] in executed:
+                        cov += 1; passed += r[k]["behavior"] == "pass"
+            res[d][game] = (100 * ex / n, 100 * passed / cov)
+    rows = [[label, f"{res[d]['doom'][0]:.0f}%", f"{res[d]['lanternfall'][0]:.0f}%",
+             f"{res[d]['doom'][1]:.0f}%", f"{res[d]['lanternfall'][1]:.0f}%"] for d, label in FRONTIER]
+    table_png(OUT / "table-frontier-results.png", ["", "Doom", "Lanternfall", "Doom", "Lanternfall"], rows,
+              groups=[("Identical machine code", 1, 2), ("Replay passes", 3, 4)])
+    print(OUT / "table-frontier-results.png")
+    for r in rows:
+        print("  ", r)
+
+
 if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)
+    frontier_table()
     for name, systems in TABLES.items():
         res = pooled(systems)
         rows = [[label] + [f"{v:.0f}%" for v in res[d]] for d, label in systems]
