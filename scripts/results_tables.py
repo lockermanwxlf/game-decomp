@@ -1,0 +1,71 @@
+"""Plain result tables for the slides -> data/media/table-v1-results.png, table-v2-results.png
+
+Pooled over Doom/Lanternfall x -O0/-O2. Within each test set every system is scored on the same functions (the
+intersection of the model systems' function sets, as in docs/RESULTS.md); counts are summed over the four sets.
+
+  uv run python scripts/results_tables.py
+"""
+import json
+from pathlib import Path
+
+from PIL import Image, ImageDraw, ImageFont
+
+from gamedecomp.results import GAMES, rows_for
+
+REPO = Path(__file__).resolve().parent.parent
+OUT = REPO / "data/media"
+SETS = [("doom", "O0"), ("doom", "O2"), ("lanternfall", "O0"), ("lanternfall", "O2")]
+INK = "#1f2328"
+TABLES = {
+    "table-v1-results.png": [("ghidra", "Ghidra"), ("9b-v2", "9B-v2"), ("game-lora", "9B-v2 + game LoRA")],
+    "table-v2-results.png": [("ghidra", "Ghidra"), ("9b-v2-ctx2", "9B-v2"), ("game-lora-v2", "9B-v2 + game LoRA"),
+                             ("nongame-lora", "9B-v2 + non-game LoRA"), ("yi-game-lora-v2", "Yi-Coder-9B + game LoRA")],
+}
+
+
+def pooled(systems):
+    tot = {d: [0, 0, 0, 0, 0] for d, _ in systems}      # compiles, exact, n, behavior pass, covered
+    for game, opt in SETS:
+        executed = set(json.load(open(REPO / GAMES[game][1])))
+        runs = {d: rows_for(d, game, opt) for d, _ in systems}
+        keys = set.intersection(*(set(runs[d]) for d, _ in systems if d != "ghidra"))
+        for d, _ in systems:
+            r = [runs[d][k] for k in keys]
+            cov = [x for x in r if x["name"] in executed]
+            t = tot[d]
+            t[0] += sum(x["compiles"] for x in r); t[1] += sum(bool(x["asm_exact"]) for x in r); t[2] += len(r)
+            t[3] += sum(x["behavior"] == "pass" for x in cov); t[4] += len(cov)
+    return {d: (100 * t[0] / t[2], 100 * t[1] / t[2], 100 * t[3] / t[4]) for d, t in tot.items()}
+
+
+def table_png(path, header, rows):
+    """Plain light table: bold header, thin rules, no other text."""
+    reg = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", 30)
+    bold = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 30)
+    d0 = ImageDraw.Draw(Image.new("RGB", (1, 1)))
+    cells = [header] + rows
+    widths = [max(d0.textlength(r[c], font=bold if i == 0 else reg) for i, r in enumerate(cells)) + 56
+              for c in range(len(header))]
+    RH, PAD = 66, 20
+    img = Image.new("RGB", (int(sum(widths)) + 2 * PAD, RH * len(cells) + 2 * PAD), "white")
+    d = ImageDraw.Draw(img)
+    for i, r in enumerate(cells):
+        y = PAD + i * RH
+        x = PAD
+        for c, txt in enumerate(r):
+            pos, anchor = ((x + 16, "lm") if c == 0 else (x + widths[c] / 2, "mm"))
+            d.text((pos, y + RH / 2), txt, font=bold if i == 0 else reg, fill=INK, anchor=anchor)
+            x += widths[c]
+        d.line((PAD, y + RH, img.width - PAD, y + RH), fill=INK if i == 0 else "#d0d7de", width=3 if i == 0 else 1)
+    img.save(path)
+
+
+if __name__ == "__main__":
+    OUT.mkdir(parents=True, exist_ok=True)
+    for name, systems in TABLES.items():
+        res = pooled(systems)
+        rows = [[label] + [f"{v:.0f}%" for v in res[d]] for d, label in systems]
+        table_png(OUT / name, ["", "Compiles", "Identical machine code", "Replay passes"], rows)
+        print(OUT / name)
+        for r in rows:
+            print("  ", r)
