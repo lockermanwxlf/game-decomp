@@ -78,19 +78,19 @@ def frontier_table():
     for game in ("doom", "lanternfall"):
         executed = set(json.load(open(REPO / GAMES[game][1])))
         for d, _ in FRONTIER:
-            ex = cov = passed = n = 0
+            comp = ex = cov = passed = n = 0
             for opt in ("O0", "O2"):
                 keys = set(rows_for("frontier", game, opt))
                 r = rows_for(d, game, opt)
                 for k in keys:
-                    n += 1; ex += bool(r[k]["asm_exact"])
+                    n += 1; ex += bool(r[k]["asm_exact"]); comp += r[k]["compiles"]
                     if k[1] in executed:
                         cov += 1; passed += r[k]["behavior"] == "pass"
-            res[d][game] = (100 * ex / n, 100 * passed / cov)
-    rows = [[label, f"{res[d]['doom'][0]:.0f}%", f"{res[d]['lanternfall'][0]:.0f}%",
-             f"{res[d]['doom'][1]:.0f}%", f"{res[d]['lanternfall'][1]:.0f}%"] for d, label in FRONTIER]
-    table_png(OUT / "table-frontier-results.png", ["", "Doom", "Lanternfall", "Doom", "Lanternfall"], rows,
-              groups=[("Identical machine code", 1, 2), ("Replay passes", 3, 4)])
+            res[d][game] = (100 * comp / n, 100 * ex / n, 100 * passed / cov)
+    rows = [[label] + [f"{res[d][g][m]:.0f}%" for m in range(3) for g in ("doom", "lanternfall")]
+            for d, label in FRONTIER]
+    table_png(OUT / "table-frontier-results.png", [""] + ["Doom", "Lanternfall"] * 3, rows,
+              groups=[("Compiles", 1, 2), ("Identical machine code", 3, 4), ("Replay passes", 5, 6)])
     print(OUT / "table-frontier-results.png")
     for r in rows:
         print("  ", r)
