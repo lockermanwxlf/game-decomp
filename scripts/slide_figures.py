@@ -189,12 +189,10 @@ def e_get():
     p2 = prompt(f"runs/prompts-v2/{g}-gcc-{o}.jsonl")
     p2 = p2[:p2.index("undefined *")].rstrip() + "\n..."
     figure("Context v2",
-           ("Input (top)", p2, ("", FG)),
-           [("9B-v2", u2[0], status_short(u2[1])),
-            ("9B-v2 + game LoRA", gl2[0], status_short(gl2[1])),
-            ("Claude Haiku", hk[0], status_short(hk[1])),
-            ("Claude Opus", op[0], status_short(op[1]))],
-           "fig-eget-v2.png", rcols=2, light=True)
+           ("Input", prompt(f"runs/prompts-v2/{g}-gcc-{o}.jsonl"), ("", FG)),
+           [("Original", src, ("", FG)),
+            ("9B-v2 + game LoRA", gl2[0], status_short(gl2[1]))],
+           "fig-eget-v2.png", light=True)
 
 
 def doom_recall():
