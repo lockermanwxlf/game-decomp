@@ -50,6 +50,17 @@ def code_image(code: str, size=22, style="one-dark") -> Image.Image:
     return Image.open(BytesIO(png)).convert("RGB")
 
 
+def status_short(row: dict) -> tuple[str, tuple]:
+    """Few-word status for the light, low-text figures."""
+    if not row["compiles"]:
+        err = (row.get("error") or "").split("error:")[-1].strip()
+        err = err.replace(" (first use in this function)", "")
+        return f"✗ {err}" if err else "✗ does not compile", BAD
+    if row["asm_exact"]:
+        return "✓ exact match", GOOD
+    return ("✗ wrong behavior" if row["behavior"] == "fail" else "✗ different code"), MEH
+
+
 def status(row: dict | None) -> tuple[str, tuple]:
     """One line under a model panel, from its scored row."""
     if row is None:
@@ -75,13 +86,15 @@ def wrap(d, text, font, width):
 
 
 def figure(title: str, left: tuple, right: list[tuple], out: str, note: str = "", rcols: int = 1,
-           style="one-dark"):
+           style="one-dark", light=False):
     """left: (heading, code, status) shown tall on the left (the model input); right: output panels in a grid
     of rcols columns. status = (text, color). Every panel in a grid column gets the column's width."""
     tf, hf, sf = ImageFont.truetype(BOLD, 34), ImageFont.truetype(BOLD, 24), ImageFont.truetype(SANS, 20)
     d0 = ImageDraw.Draw(Image.new("RGB", (1, 1)))
     HEAD, STAT = 40, 62
-    li = code_image(left[1])                       # the input panel always uses the plain style
+    if light:
+        style = "xcode"
+    li = code_image(left[1], style="xcode" if light else "one-dark")   # input panel: plain style
     li_w = max(li.width, int(d0.textlength(left[0], font=hf)) + 12)
     ri = [code_image(c, style=style) for _, c, _ in right]
     rows = [ri[k:k + rcols] for k in range(0, len(ri), rcols)]
@@ -92,17 +105,22 @@ def figure(title: str, left: tuple, right: list[tuple], out: str, note: str = ""
     right_w = sum(colw) + GAP * (rcols - 1)
     right_h = sum(HEAD + h + STAT for h in rowh)
     body_h = max(HEAD + li.height + STAT, right_h)
-    top = PAD + 60
+    top = PAD + (60 if title else 0)
     W = PAD * 2 + li_w + GAP * 2 + right_w
     H = top + body_h + (36 if note else 0) + PAD
-    fig = Image.new("RGB", (W, H), BG)
+    fig = Image.new("RGB", (W, H), "white" if light else BG)
     d = ImageDraw.Draw(fig)
-    d.text((PAD, PAD), title, font=tf, fill=FG)
+    if title:
+        d.text((PAD, PAD), title, font=tf, fill=FG)
 
     def panel(x, y, head, im, w, h, st):
         d.text((x, y + 4), head, font=hf, fill=FG)
-        d.rectangle((x, y + HEAD, x + w, y + HEAD + h), fill=PANEL_BG)
-        fig.paste(im, (x, y + HEAD))
+        d.rectangle((x, y + HEAD, x + w, y + HEAD + h), fill="white" if light else PANEL_BG,
+                    outline=(200, 205, 212) if light else None, width=2)
+        fig.paste(im.crop((0, 0, min(im.width, w - 4), min(im.height, h - 4))) if light else im,
+                  (x + (2 if light else 0), y + HEAD + (2 if light else 0)))
+        if light:                                  # border drawn last so the code image cannot cover it
+            d.rectangle((x, y + HEAD, x + w, y + HEAD + h), outline=(200, 205, 212), width=2)
         for k, ln in enumerate(wrap(d, st[0], sf, w)[:2]):
             d.text((x, y + HEAD + h + 8 + 24 * k), ln, font=sf, fill=st[1])
 
@@ -162,26 +180,22 @@ def e_get():
         return p[:start] + ABRIDGED + p[end:]
 
     u1, gl1 = run("9b-v2"), run("game-lora")
-    figure("Lanternfall E_Get, context v1 (types, globals, prototypes; no #defines)",
-           ("Prompt v1 (struct abridged)", prompt(f"runs/prompts/{g}-gcc-{o}.jsonl"), ("", FG)),
-           [("Original source", src, ("", FG)),
-            ("Un-tuned 9B-v2", u1[0], status(u1[1])),
-            ("9B-v2 + game LoRA (v1)", gl1[0], status(gl1[1]))],
-           "fig-eget-v1.png",
-           note="The LoRA invents a Quake-style flag, FL_INUSE (197 v1 training pairs use FL_* flags such as FL_FLY; "
-                "FL_INUSE itself exists nowhere). The un-tuned model reads the wrong field (kind, not flags).")
+    figure("Context v1",
+           ("Input", prompt(f"runs/prompts/{g}-gcc-{o}.jsonl"), ("", FG)),
+           [("Original", src, ("", FG)),
+            ("9B-v2", u1[0], status_short(u1[1])),
+            ("9B-v2 + game LoRA", gl1[0], status_short(gl1[1]))],
+           "fig-eget-v1.png", light=True)
     u2, gl2, hk, op = run("9b-v2-ctx2"), run("game-lora-v2"), run("frontier-haiku"), run("frontier")
     p2 = prompt(f"runs/prompts-v2/{g}-gcc-{o}.jsonl")
     p2 = p2[:p2.index("undefined *")].rstrip() + "\n..."
-    figure("Lanternfall E_Get, context v2 (+ macros and enum constants the function uses)",
-           ("Prompt v2: new lines on top", p2, ("", FG)),
-           [("Un-tuned 9B-v2", u2[0], status(u2[1])),
-            ("9B-v2 + game LoRA v2", gl2[0], status(gl2[1])),
-            ("Claude Haiku 5.5 (3-shot)", hk[0], status(hk[1])),
-            ("Claude Opus 5.5 (3-shot)", op[0], status(op[1]))],
-           "fig-eget-v2.png", rcols=2,
-           note="With EF_ACTIVE and MAX_ENTS in the prompt every model reconstructs the function exactly "
-                "(also the non-game LoRA and Yi-Coder + game LoRA v2).")
+    figure("Context v2",
+           ("Input (top)", p2, ("", FG)),
+           [("9B-v2", u2[0], status_short(u2[1])),
+            ("9B-v2 + game LoRA", gl2[0], status_short(gl2[1])),
+            ("Claude Haiku", hk[0], status_short(hk[1])),
+            ("Claude Opus", op[0], status_short(op[1]))],
+           "fig-eget-v2.png", rcols=2, light=True)
 
 
 def doom_recall():
