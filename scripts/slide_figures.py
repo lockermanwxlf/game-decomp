@@ -33,9 +33,18 @@ def find(path, name):
     return next(r for r in load(path) if r["name"] == name)
 
 
-def code_image(code: str, size=22) -> Image.Image:
+def comment_style():
+    """one-dark, but comments bold yellow: used where the point is that comments were reproduced."""
+    from pygments.styles import get_style_by_name
+    from pygments.token import Comment
+    base = get_style_by_name("one-dark")
+    return type("CommentPop", (base,), {"styles": {**base.styles, Comment: "bold #ffd866",
+                                                    Comment.Single: "bold #ffd866"}})
+
+
+def code_image(code: str, size=22, style="one-dark") -> Image.Image:
     png = highlight(code.rstrip("\n").expandtabs(4), CLexer(),
-                    ImageFormatter(style="one-dark", font_name="DejaVu Sans Mono", font_size=size,
+                    ImageFormatter(style=style, font_name="DejaVu Sans Mono", font_size=size,
                                    line_numbers=False, image_pad=18, line_pad=4))
     from io import BytesIO
     return Image.open(BytesIO(png)).convert("RGB")
@@ -65,15 +74,16 @@ def wrap(d, text, font, width):
     return lines + [cur] if cur else lines
 
 
-def figure(title: str, left: tuple, right: list[tuple], out: str, note: str = "", rcols: int = 1):
+def figure(title: str, left: tuple, right: list[tuple], out: str, note: str = "", rcols: int = 1,
+           style="one-dark"):
     """left: (heading, code, status) shown tall on the left (the model input); right: output panels in a grid
     of rcols columns. status = (text, color). Every panel in a grid column gets the column's width."""
     tf, hf, sf = ImageFont.truetype(BOLD, 34), ImageFont.truetype(BOLD, 24), ImageFont.truetype(SANS, 20)
     d0 = ImageDraw.Draw(Image.new("RGB", (1, 1)))
     HEAD, STAT = 40, 62
-    li = code_image(left[1])
+    li = code_image(left[1])                       # the input panel always uses the plain style
     li_w = max(li.width, int(d0.textlength(left[0], font=hf)) + 12)
-    ri = [code_image(c) for _, c, _ in right]
+    ri = [code_image(c, style=style) for _, c, _ in right]
     rows = [ri[k:k + rcols] for k in range(0, len(ri), rcols)]
     colw = [max(max(r[c].width for r in rows if c < len(r)), 420,
                 max(int(d0.textlength(right[k][0], font=hf)) + 12 for k in range(c, len(right), rcols)))
@@ -174,7 +184,28 @@ def e_get():
                 "(also the non-game LoRA and Yi-Coder + game LoRA v2).")
 
 
+def doom_recall():
+    g, o, name = "doom", "O0", "A_SkelMissile"
+    src = find(f"data/funcs/{g}-gcc-{o}.joined.jsonl", name)["source"]
+    run = lambda d: (find(f"runs/{d}/{g}-gcc-{o}.cand.jsonl", name)["text"], find(f"runs/{d}/{g}-gcc-{o}.jsonl", name))
+    p = find(f"runs/prompts-v2/{g}-gcc-{o}.jsonl", name)["prompt"]
+    fn = p.index("void A_SkelMissile(long")
+    shown = (p[:p.index("\n") + 1] + "[context block: FRACUNIT, mobj_t (36 fields),\n mobjtype_t (138 values), 2 prototypes]\n\n"
+             + p[fn:])
+    op, hk, u2 = run("frontier"), run("frontier-haiku"), run("9b-v2-ctx2")
+    figure("Doom A_SkelMissile, -O0: the frontier model remembers the source",
+           ("Input (context block abridged)", shown, ("", FG)),
+           [("Original source (Chocolate Doom)", src, ("", FG)),
+            ("Claude Opus 5.5 (3-shot)", op[0], status(op[1])),
+            ("Claude Haiku 5.5 (3-shot)", hk[0], status(hk[1])),
+            ("Un-tuned 9B-v2", u2[0], status(u2[1]))],
+           "fig-doom-recall.png", rcols=2, style=comment_style(),
+           note="Comments are not in the binary, yet Opus and Haiku reproduce them word for word. Opus reproduced an "
+                "original comment in 30 of 115 sampled Doom functions that have one, and in 0 of 29 on Lanternfall.")
+
+
 if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)
     training_pair()
     e_get()
+    doom_recall()
