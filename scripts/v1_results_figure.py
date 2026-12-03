@@ -76,3 +76,31 @@ fig.tight_layout(h_pad=3)
 fig.savefig(OUT / "fig-v1-results-by-set.png", dpi=150, bbox_inches="tight", facecolor="white")
 for d, name, _ in SYSTEMS:
     print(f"{name:20s}", " ".join(f"{v:5.1f}" for v in pooled[d]))
+
+
+def table_png(path, header, rows):
+    """Plain light table: bold header, thin rules, no other text."""
+    from PIL import Image, ImageDraw, ImageFont
+    reg = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", 30)
+    bold = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 30)
+    d0 = ImageDraw.Draw(Image.new("RGB", (1, 1)))
+    cells = [header] + rows
+    widths = [max(d0.textlength(r[c], font=bold if i == 0 else reg) for i, r in enumerate(cells)) + 56
+              for c in range(len(header))]
+    RH, PAD = 66, 20
+    img = Image.new("RGB", (int(sum(widths)) + 2 * PAD, RH * len(cells) + 2 * PAD), "white")
+    d = ImageDraw.Draw(img)
+    for i, r in enumerate(cells):
+        y = PAD + i * RH
+        x = PAD
+        for c, txt in enumerate(r):
+            anchor = ("lm", x + 16) if c == 0 else ("mm", x + widths[c] / 2)
+            d.text((anchor[1], y + RH / 2), txt, font=bold if i == 0 else reg, fill=INK, anchor=anchor[0])
+            x += widths[c]
+        d.line((PAD, y + RH, img.width - PAD, y + RH), fill="#1f2328" if i == 0 else "#d0d7de", width=3 if i == 0 else 1)
+    img.save(path)
+
+
+table_png(OUT / "table-v1-results.png", ["", "Compiles", "Identical machine code", "Replay passes"],
+          [[name] + [f"{v:.0f}%" for v in pooled[d][:3]] for d, name, _ in SYSTEMS])
+print(OUT / "table-v1-results.png")
