@@ -38,12 +38,14 @@ def pooled(systems):
     return {d: (100 * t[0] / t[2], 100 * t[1] / t[2], 100 * t[3] / t[4]) for d, t in tot.items()}
 
 
-def table_png(path, header, rows):
-    """Plain light table: bold header, thin rules, no other text."""
+def table_png(path, header, rows, bold_max=False):
+    """Plain light table: bold header, thin rules, no other text; bold_max bolds the best value per column."""
     reg = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", 30)
     bold = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 30)
     d0 = ImageDraw.Draw(Image.new("RGB", (1, 1)))
     cells = [header] + rows
+    best = {c: max(float(r[c].rstrip("%")) for r in rows) for c in range(1, len(header))} if bold_max else {}
+    is_bold = lambda i, c, txt: i == 0 or (c in best and float(txt.rstrip("%")) == best[c])
     widths = [max(d0.textlength(r[c], font=bold if i == 0 else reg) for i, r in enumerate(cells)) + 56
               for c in range(len(header))]
     RH, PAD = 66, 20
@@ -54,7 +56,7 @@ def table_png(path, header, rows):
         x = PAD
         for c, txt in enumerate(r):
             pos, anchor = ((x + 16, "lm") if c == 0 else (x + widths[c] / 2, "mm"))
-            d.text((pos, y + RH / 2), txt, font=bold if i == 0 else reg, fill=INK, anchor=anchor)
+            d.text((pos, y + RH / 2), txt, font=bold if is_bold(i, c, txt) else reg, fill=INK, anchor=anchor)
             x += widths[c]
         d.line((PAD, y + RH, img.width - PAD, y + RH), fill=INK if i == 0 else "#d0d7de", width=3 if i == 0 else 1)
     img.save(path)
@@ -65,7 +67,8 @@ if __name__ == "__main__":
     for name, systems in TABLES.items():
         res = pooled(systems)
         rows = [[label] + [f"{v:.0f}%" for v in res[d]] for d, label in systems]
-        table_png(OUT / name, ["", "Compiles", "Identical machine code", "Replay passes"], rows)
+        table_png(OUT / name, ["", "Compiles", "Identical machine code", "Replay passes"], rows,
+                  bold_max=name.startswith("table-v2"))
         print(OUT / name)
         for r in rows:
             print("  ", r)
