@@ -1,6 +1,6 @@
 """Pipeline figure for the slides -> data/media/fig-pipeline.png
 
-source snippet -> [trimmed binary] -> Ghidra snippet -> model output (Lanternfall E_Get, -O0, game LoRA v2).
+source snippet -> [stripped binary] -> Ghidra snippet -> model output (Lanternfall E_Get, -O0, game LoRA v2).
 
   uv run python scripts/pipeline_figure.py
 """
@@ -42,10 +42,12 @@ output = find(f"runs/game-lora-v2/{G}-gcc-{O}.cand.jsonl")["text"]
 src, ghi, out = snippet(source), snippet(ghidra), snippet(output)
 font = ImageFont.truetype(BOLD, 30)
 d0 = ImageDraw.Draw(Image.new("RGB", (1, 1)))
-bw = int(d0.textlength("Trimmed binary", font=font)) + 60
+bw = int(d0.textlength("Stripped binary", font=font)) + 60
 bh = 110
-ARROW, PAD = 110, 40
-H = max(src.height, ghi.height, out.height, bh) + 2 * PAD
+ARROW, PAD, HEAD = 110, 40, 56
+hfont = ImageFont.truetype(BOLD, 28)
+HEADERS = {id(src): "Source", id(ghi): "Ghidra", id(out): "Model output"}
+H = max(src.height, ghi.height, out.height, bh) + 2 * PAD + 2 * HEAD
 W = PAD * 2 + src.width + bw + ghi.width + out.width + 3 * ARROW
 fig = Image.new("RGB", (W, H), "white")
 d = ImageDraw.Draw(fig)
@@ -62,10 +64,12 @@ for item in (src, "box", ghi, out):
     if item == "box":
         d.rounded_rectangle((x, mid - bh // 2, x + bw, mid + bh // 2), radius=16, fill=(238, 241, 244),
                             outline=(140, 149, 159), width=4)
-        d.text((x + bw / 2, mid), "Trimmed binary", font=font, fill=INK, anchor="mm")
+        d.text((x + bw / 2, mid), "Stripped binary", font=font, fill=INK, anchor="mm")
         x += bw
     else:
-        fig.paste(item, (x, mid - item.height // 2))
+        top = mid - item.height // 2
+        fig.paste(item, (x, top))
+        d.text((x, top - 14), HEADERS[id(item)], font=hfont, fill=INK, anchor="ls")
         x += item.width
     if x < W - PAD:
         arrow(x, x + ARROW)
