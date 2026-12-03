@@ -20,6 +20,12 @@ TABLES = {
     "table-v1-results.png": [("ghidra", "Ghidra"), ("9b-v2", "9B-v2"), ("game-lora", "9B-v2 + game LoRA")],
     "table-v2-results.png": [("ghidra", "Ghidra"), ("9b-v2-ctx2", "9B-v2"), ("game-lora-v2", "9B-v2 + game LoRA"),
                              ("nongame-lora", "9B-v2 + non-game LoRA"), ("yi-game-lora-v2", "Yi-Coder-9B + game LoRA")],
+    # compile-feedback retries (pre-registered greedy run): up to 2 extra attempts for non-compiling functions
+    "table-retry-results.png": [("9b-v2-ctx2", "9B-v2"), ("retry-9b-v2-ctx2", "9B-v2 + retries"),
+                                ("game-lora-v2", "9B-v2 + game LoRA"), ("retry-game-lora-v2", "9B-v2 + game LoRA + retries")],
+    # H4: LoRA trained on the model's own verified samples
+    "table-rfs-results.png": [("9b-v2-ctx2", "9B-v2"), ("game-lora-v2", "9B-v2 + game LoRA"),
+                              ("rfs-lora", "9B-v2 + rejection-sampling LoRA")],
 }
 
 
