@@ -183,7 +183,6 @@ def e_get():
     figure("Context v1",
            ("Input", prompt(f"runs/prompts/{g}-gcc-{o}.jsonl"), ("", FG)),
            [("Original", src, ("", FG)),
-            ("9B-v2", u1[0], status_short(u1[1])),
             ("9B-v2 + game LoRA", gl1[0], status_short(gl1[1]))],
            "fig-eget-v1.png", light=True)
     u2, gl2, hk, op = run("9b-v2-ctx2"), run("game-lora-v2"), run("frontier-haiku"), run("frontier")
