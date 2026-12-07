@@ -1,0 +1,41 @@
+# This is the assembly code:
+#define EF_ACTIVE    0x0001
+#define MAX_ENTS 384
+typedef struct {
+    int kind;
+    int flags;
+    fixed x, y;
+    fixed vx, vy;
+    fixed radius;
+    int angle;
+    int health, maxhealth;
+    int state;
+    int timer;
+    int target;
+    int goal_x, goal_y;
+    int team;
+    int carry_item, carry_count;
+    int anim;
+    int cooldown;
+    int path_len, path_pos;
+    short path[MAX_PATH];
+    int param[4];
+    int next_in_cell;
+} entity_t;
+extern entity_t lf_ents[MAX_ENTS];
+
+undefined * E_Get(int param_1)
+
+{
+  undefined *puVar1;
+  
+  if (((param_1 < 0) || (0x17f < param_1)) ||
+     ((*(uint *)(&DAT_001a2764 + (long)param_1 * 0xec) & 1) == 0)) {
+    puVar1 = (undefined *)0x0;
+  }
+  else {
+    puVar1 = &lf_ents + (long)param_1 * 0xec;
+  }
+  return puVar1;
+}
+# What is the source code?

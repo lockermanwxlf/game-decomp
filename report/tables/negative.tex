@@ -1,0 +1,19 @@
+\begin{table}[t]
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrr}
+\toprule
+System & Compiles & Exact & Behavior \\
+\midrule
+9B-v2 & 66.4 & 23.6 & 44.1 \\
+\quad + retries (greedy) & 68.7 & 24.3 & 45.7 \\
+\quad + retries (sampled) & 69.5 & 24.5 & 46.3 \\
+9B-v2 + game LoRA & 77.5 & 26.8 & 49.7 \\
+\quad + retries (greedy) & 78.4 & 27.1 & 50.2 \\
+\quad + retries (sampled) & 79.0 & 27.1 & 50.3 \\
+9B-v2 + rej.-sampling LoRA & 77.2 & 27.9 & 50.7 \\
+\bottomrule
+\end{tabular}
+\caption{Compile-feedback retries (up to two extra attempts per non-compiling function) and the rejection-sampling LoRA (H4), pooled over the four test sets (2,225 functions; context v2).}
+\label{tab:negative}
+\end{table}

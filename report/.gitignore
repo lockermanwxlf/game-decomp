@@ -1,0 +1,6 @@
+report.log
+report_files/
+*.aux
+*.out
+*.bbl
+*.blg

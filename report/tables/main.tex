@@ -1,0 +1,28 @@
+\begin{table}[t]
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrr}
+\toprule
+System & Compiles & Exact & Behavior \\
+\midrule
+\multicolumn{4}{l}{\emph{Context v1 (pre-registered)}, $n$=2,263/1,581} \\
+Ghidra & 14.5 & 5.6 & 11.7 \\
+9B-v2 & \textbf{64.3} & \textbf{22.5} & \textbf{41.2} \\
+9B-v2 + game LoRA & 36.5 & 17.4 & 29.0 \\
+\midrule
+\multicolumn{4}{l}{\emph{Context v2 (post hoc)}, $n$=2,225/1,554} \\
+Ghidra & 14.7 & 5.7 & 11.9 \\
+9B-v2 & 66.4 & 23.6 & 44.1 \\
+9B-v2 + game LoRA & \textbf{77.5} & \textbf{26.8} & \textbf{49.7} \\
+9B-v2 + non-game LoRA & 65.7 & 22.9 & 42.9 \\
+Yi-Coder-9B + game LoRA & 74.8 & 22.4 & 43.5 \\
+\midrule
+\multicolumn{4}{l}{\emph{No context (v2 functions)}, $n$=2,225/1,554} \\
+9B-v2 & 33.3 & \textbf{15.6} & 22.8 \\
+9B-v2 + game LoRA & 29.0 & 14.2 & 22.9 \\
+9B-v2 + non-game LoRA & \textbf{33.5} & 15.2 & \textbf{23.0} \\
+\bottomrule
+\end{tabular}
+\caption{Main results, pooled over the four test sets (Doom and Lanternfall at gcc -O0 and -O2). Percent of functions whose spliced candidate compiles, whose function assembly is identical to the original build (Exact), and, over replay-covered functions, whose gameplay replay matches the original tick for tick (Behavior; non-compiling counts as a fail). $n$ = functions / replay-covered functions. Bold: best in block. Per-set numbers in Table~\ref{tab:perset}.}
+\label{tab:main}
+\end{table}
