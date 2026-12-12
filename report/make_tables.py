@@ -78,7 +78,7 @@ def main_table():
     lines = [r"\begin{table}[t]", r"\centering\small", r"\setlength{\tabcolsep}{4pt}",
              r"\begin{tabular}{lrrr}", r"\toprule", r"System & Compiles & Exact & Behavior \\", r"\midrule"]
     for title, systems, also in (("Context v1 (pre-registered)", V1, ()), ("Context v2 (post hoc)", V2, ()),
-                                 ("No context (v2 functions)", NOCTX, [d for d, _ in V2])):
+                                 ("Context v2 prompts, context block removed", NOCTX, [d for d, _ in V2])):
         res, n = block([d for d, _ in systems], also=also)
         lines.append(rf"\multicolumn{{4}}{{l}}{{\emph{{{title}}}, $n$={n['funcs']:,}/{n['covered']:,}}} \\")
         best = {m: max(res[d][m].mean() for d, _ in systems) for m in METRICS}
@@ -92,7 +92,7 @@ def main_table():
               r"Percent of functions whose spliced candidate compiles, whose function assembly is identical to the "
               r"original build (Exact), and, over replay-covered functions, whose gameplay replay matches the "
               r"original tick for tick (Behavior; non-compiling counts as a fail). $n$ = functions / "
-              r"replay-covered functions. Bold: best in block. "
+              r"replay-covered functions; the bottom block is scored on the same functions as the v2 block. Bold: best in block. "
               r"Per-set numbers in Table~\ref{tab:perset}.}",
               r"\label{tab:main}", r"\end{table}", ""]
     write("main.tex", "\n".join(lines))
@@ -118,7 +118,9 @@ def paired_table():
         lines.append(f"{ctx} & {label} & " + " & ".join(cells) + r" \\")
     lines += [r"\bottomrule", r"\end{tabular}",
               r"\caption{Paired differences in percentage points, pooled over the four test sets, with 95\% "
-              r"bootstrap confidence intervals over functions (10,000 resamples). $^\ast$: interval excludes 0.}",
+              r"bootstrap confidence intervals over functions (10,000 resamples). Differences are computed from unrounded "
+              r"rates, so they can differ by 0.1 from subtracting the rounded values in Table~\ref{tab:main}. "
+              r"$^\ast$: interval excludes 0.}",
               r"\label{tab:paired}", r"\end{table*}", ""]
     write("paired.tex", "\n".join(lines))
 
@@ -203,7 +205,7 @@ def frontier_table():
     lines += [r"\bottomrule", r"\end{tabular}",
               r"\caption{Frontier comparison (H3) on 200 sampled functions per game (100 each at -O0 and -O2, "
               r"seed 0), the same functions and v2 prompts for every system; Claude models get 3 training-set "
-              r"examples and no tools. Behavior is over the 96 (Doom) and 199 (Lanternfall) replay-covered "
+              r"examples and no compiler or other tools. Behavior is over the 96 (Doom) and 199 (Lanternfall) replay-covered "
               r"functions. Verbatim: output equal to the original source up to whitespace and comments (\%).}",
               r"\label{tab:frontier}", r"\end{table*}", ""]
     write("frontier.tex", "\n".join(lines))
@@ -227,7 +229,7 @@ def negative_table():
         lines.append(f"{label} & " + " & ".join(pct(res[d][m]) for m in METRICS) + r" \\")
     lines += [r"\bottomrule", r"\end{tabular}",
               rf"\caption{{Compile-feedback retries (up to two extra attempts per non-compiling function) and "
-              rf"the rejection-sampling LoRA (H4), pooled over the four test sets ({n['funcs']:,} functions; "
+              rf"the rejection-sampling LoRA, pooled over the four test sets ({n['funcs']:,} functions; "
               rf"context v2).}}", r"\label{tab:negative}", r"\end{table}", ""]
     write("negative.tex", "\n".join(lines))
     rng = np.random.default_rng(SEED)

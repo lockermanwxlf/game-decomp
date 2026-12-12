@@ -14,6 +14,7 @@
 \usepackage{amssymb}
 \usepackage{fancyvrb}
 \usepackage{enumitem}
+\usepackage{needspace}
 \setlist{nosep,leftmargin=*}
 \providecommand{\tightlist}{\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
 \makeatletter
@@ -59,7 +60,7 @@
 \makeatother
 
 \title{Fine-Tuning an LLM Decompiler on Game Code: The Prompt Matters
-More Than the Data, and Frontier Models Remember Doom}
+More Than the Data}
 \author{Jake Bounds \\ Saint Louis University}
 
 \begin{document}
@@ -67,20 +68,20 @@ More Than the Data, and Frontier Models Remember Doom}
 \begin{abstract}
 Can a small fine-tune teach a decompilation model to recover C source
 for video games? We fine-tune a LoRA adapter for LLM4Decompile-Ref 9B-v2
-on 15,000 Ghidra-to-source pairs from two Quake engines and test it on
-two games it never saw: Chocolate Doom and Lanternfall, a 10.8k-line
-game written for this project so that no model could have memorized it.
-Every output is spliced back into the real source file and the game is
-rebuilt, so we measure whether it compiles, whether the function's
-machine code is identical, and whether recorded gameplay replays
-identically. The pre-registered fine-tune is worse than the base model
-(compile rate \(-27.9\) points) because its training targets use macro
-names its prompts never showed, so it learned to invent them. When the
-prompt includes those definitions, the same recipe beats the base model
-on all three metrics (compiles \(+11.1\), exact \(+3.2\), behavior
-\(+5.7\)), while an equal-size fine-tune on non-game code gains nothing.
-Claude models are far stronger, but their lead over the base model is 52
-points larger on Doom than on the unseen game, and they reproduce Doom's
+on 15,000 Ghidra-to-source pairs from two Quake engines, and test it on
+Chocolate Doom and on Lanternfall, a 10.8k-line game written for this
+project, so it is not in any model's pretraining data. Every output is
+spliced back into the real source file and the game is rebuilt, so we
+measure whether it compiles, whether the function's machine code is
+identical, and whether recorded gameplay replays identically. The
+pre-registered fine-tune is worse than the base model (compile rate
+\(-27.8\) points) because its training targets use macro names its
+prompts never showed, so it learned to invent them. When the prompt
+includes those definitions, the same recipe beats the base model on all
+three metrics (compiles \(+11.1\), exact \(+3.2\), behavior \(+5.7\)),
+while an equal-size fine-tune on non-game code gains nothing. Claude
+models are far stronger, but their lead over the base model is 52 points
+larger on Doom than on the unseen game, and they reproduce Doom's
 comments word for word.
 \end{abstract}
 
@@ -135,18 +136,20 @@ repository.\footnote{\url{https://github.com/lockermanwxlf/game-decomp}; data an
 
 \section{Related Work}\label{related-work}
 
-\textbf{Neural decompilation.} Early work translated assembly or
-low-level IR into source with recurrent and tree models
-\citep{katz2018rnn, fu2019coda}, and \citet{hosseini2022beyond} framed
-decompilation as neural machine translation across languages.
-LLM4Decompile \citep{tan2024llm4decompile} trained decoder-only models
-from 1.3B to 33B parameters on compiled C functions, in two settings:
-\emph{End}, which reads assembly, and \emph{Ref}, which refines Ghidra's
-pseudo-C. Its 9B-v2 Ref model, built on Yi-Coder-9B \citep{yicoder2024},
-is our base model. Those evaluations test small standalone functions
-with unit tests (e.g.~ExeBench, \citet{armengol2022exebench}). We splice
-functions into a whole program and replay gameplay, which also tests the
-use of the program's real globals, struct fields and macros.
+\textbf{Neural decompilation.} Early work translated binary code or
+assembly into source with recurrent and tree models
+\citep{katz2018rnn, fu2019coda}. \citet{hosseini2022beyond} framed
+decompilation as neural machine translation and extended it beyond C to
+other source languages. LLM4Decompile \citep{tan2024llm4decompile}
+trained decoder-only models from 1.3B to 33B parameters on compiled C
+functions, in two settings: \emph{End}, which reads assembly, and
+\emph{Ref}, which refines Ghidra's pseudo-C. Its 9B-v2 Ref model, built
+on Yi-Coder-9B \citep{yicoder2024}, is our base model. LLM4Decompile
+evaluates re-executability on HumanEval-Decompile, 164 HumanEval
+problems rewritten in C, and on ExeBench \citep{armengol2022exebench}:
+small standalone functions, each run against unit tests or IO examples.
+We splice functions into a whole program and replay gameplay, which also
+tests the use of the program's real globals, struct fields and macros.
 
 \textbf{Recovering names and types.} DIRE \citep{lacomis2019dire} and
 DIRTY \citep{chen2022dirty} predict variable names and types for
@@ -202,9 +205,8 @@ on all attention and MLP projections (rank 16, \(\alpha\) = 32, dropout
 0.05; 54.5M trainable parameters), for one epoch over 15,000 pairs with
 learning rate \(2\times10^{-4}\) (cosine schedule, 3\% warm-up),
 effective batch size 16 (938 steps), maximum length 4,096 tokens and
-seed 0. The loss covers only the target source and end-of-sequence
-token, not the prompt. Each run takes 2.5--4.5 hours on one RTX 5090 (32
-GB). Every adapter uses these settings unchanged.
+seed 0. Each run takes 2.5--4.5 hours on one RTX 5090 (32 GB). Every
+adapter uses these settings unchanged.
 
 \textbf{Inference.} Models are served with vLLM 0.34
 \citep{kwon2023vllm}, greedy, one attempt per function, up to
@@ -237,21 +239,22 @@ missing function counts as a failure.
   \textbf{Yi-Coder-9B + game LoRA}: the v2 game LoRA recipe on 9B-v2's
   own base model, to isolate decompilation pre-training.
 \item
-  \textbf{Claude Haiku, Sonnet and Opus 5.5}: run as tool-less Claude
-  Code subagents. Each reads a file with a fixed instruction (Appendix
-  B), the same three training-set examples (one each at -O0, -O2 and
-  -O3), and ten v2 prompts, and writes one function per task. A hook
-  blocks every other tool. Their sampling settings cannot be set, so
-  decoding is not greedy.
+  \textbf{Claude Haiku, Sonnet and Opus 5.5}: run as Claude Code
+  subagents that may only read their batch file and write their answers
+  (no compiler or other tools). Each reads a file with a fixed
+  instruction (Appendix B), the same three training-set examples (one
+  each at -O0, -O2 and -O3), and ten v2 prompts, and writes one function
+  per task. A hook enforces this. Their sampling settings cannot be set,
+  so decoding is not greedy.
 \end{itemize}
 
 \section{Experimental Setup}\label{experimental-setup}
 
-\textbf{Hypotheses} (from the project proposal). \textbf{H1}: the game
-LoRA beats the un-tuned 9B-v2 and the non-game LoRA on held-out games.
-\textbf{H2}: every model degrades sharply at higher optimization.
-\textbf{H3}: the frontier model's lead over 9B-v2 is larger on famous
-code (Doom) than on unseen code (Lanternfall).
+\textbf{Hypotheses.} \textbf{H1}: the game LoRA beats the un-tuned 9B-v2
+and the non-game LoRA on held-out games. \textbf{H2}: every model
+degrades sharply at higher optimization. \textbf{H3}: the frontier
+model's lead over 9B-v2 is larger on famous code (Doom) than on unseen
+code (Lanternfall).
 
 \subsection{Data}\label{data}
 
@@ -305,17 +308,19 @@ original flags. We report three binary outcomes per function:
   Lanternfall functions.
 \end{itemize}
 
-\textbf{Validity checks.} Splicing every original function back in
-rebuilds a byte-identical binary, and scoring the original source gives
-100\% on all three metrics. Behavior-neutral edits to 120 random Doom
-functions caused 0 false failures; deliberately broken functions were
-caught in every demo.
+\textbf{Validity checks.} To confirm the scorer itself is correct, we
+splice every original function back in: this rebuilds a byte-identical
+binary and scores 100\% on all three metrics. Behavior-neutral edits to
+120 random Doom functions caused 0 false failures; deliberately broken
+functions were caught in every demo.
 
 \textbf{Statistics.} All comparisons are paired by function. We report
 95\% bootstrap confidence intervals \citep{koehn2004bootstrap} over
-functions (10,000 resamples, seed 0). H3, H4 and the retry experiment
-were pre-registered in the repository before their outputs existed. We
-apply no multiple-comparison correction.
+functions (10,000 resamples, seed 0). The frontier, retry and
+rejection-sampling experiments had their analysis and success criteria
+committed to the repository before they were run. Intervals are not
+corrected for multiple comparisons, so a single significant result among
+many should be read with caution.
 
 \section{Results}\label{results}
 
@@ -326,8 +331,8 @@ apply no multiple-comparison correction.
 v1)}\label{pre-registered-comparison-context-v1}
 
 The game LoRA is worse than the base model on every metric (Table
-\ref{tab:main}, top). Its compile rate falls by 27.9 points {[}25.5,
-30.3{]}, and its exact and behavior rates also fall significantly (Table
+\ref{tab:main}, top). Its compile rate falls by 27.8 points {[}25.3,
+30.2{]}, and its exact and behavior rates also fall significantly (Table
 \ref{tab:paired}). H1 is not supported. One pattern hints at what went
 wrong: among replay-covered functions that compile, the LoRA's outputs
 pass the replay \emph{more} often than the base model's (81.4\% vs
@@ -414,20 +419,21 @@ first error. Sampling the retries at temperature 0.8, an exploratory
 variant pre-registered after we saw the repetition, cuts exact repeats
 to 39\% and 57\% but leaves the same-error rate near 79\%.
 
-\textbf{Rejection sampling (H4).} Following STaR
-\citep{zelikman2022star}, we sampled the un-tuned 9B-v2 four times on
-each training pair (one greedy, three at \(T{=}0.8\)) and kept samples
-whose single-file compile matched the original object code exactly.
-24.3\% of pairs had one, and 80\% of those differ in text from the
-original. We replaced those targets and retrained with the same recipe.
-Pooled, it matches the game LoRA (all differences within 1.1 points,
-none significant). Its only significant effects are on behavior among
-functions every system compiles: +9.1 {[}3.0, 15.2{]} at Doom -O2 and
-+4.4 {[}1.1, 7.7{]} at Lanternfall -O0. The pre-registered criterion
-(gains on two metrics on both games) is not met. Its validation loss is
-\emph{worse} than the game LoRA's (0.210 vs 0.189), a reminder that
-imitating the original text and producing code that works are different
-objectives.
+\textbf{Rejection sampling.} Following STaR \citep{zelikman2022star}, we
+sampled the un-tuned 9B-v2 four times on each training pair (one greedy,
+three at \(T{=}0.8\)) and kept samples whose single-file compile matched
+the original object code exactly. 24.3\% of pairs had one, and 80\% of
+those differ in text from the original. We replaced those targets and
+retrained with the same recipe. Pooled, it matches the game LoRA (all
+differences within 1.1 points, none significant). Its only significant
+effects are on behavior among functions every system compiles: +9.1
+{[}3.0, 15.2{]} at Doom -O2 and +4.4 {[}1.1, 7.7{]} at Lanternfall -O0.
+The pre-registered criterion (gains on two metrics on both games) is not
+met. Its validation loss is \emph{worse} than the game LoRA's (0.210 vs
+0.189), a reminder that imitating the original text and producing code
+that works are different objectives.
+
+\needspace{8\baselineskip}
 
 \section{Analysis}\label{analysis}
 
@@ -473,7 +479,8 @@ all-caps name fell to 37\%.
 \texttt{static} (common in the Quake code), but linkage is invisible in
 pseudo-C. The LoRA wrote \texttt{static} on 56\% of Doom and 29\% of
 Lanternfall functions (base model: 0\%), which breaks every function
-declared non-static in a header (74 and 78 errors).
+declared non-static in a header (74 and 78 errors at -O0; 305 across all
+four test sets).
 
 Both failures share one cause: the targets required information the
 inputs did not contain, and the model learned to make it up. A low

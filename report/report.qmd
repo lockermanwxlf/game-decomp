@@ -1,9 +1,9 @@
 ---
-title: "Fine-Tuning an LLM Decompiler on Game Code: The Prompt Matters More Than the Data, and Frontier Models Remember Doom"
+title: "Fine-Tuning an LLM Decompiler on Game Code: The Prompt Matters More Than the Data"
 author: "Jake Bounds"
 affiliation: "Saint Louis University"
 abstract: |
-  Can a small fine-tune teach a decompilation model to recover C source for video games? We fine-tune a LoRA adapter for LLM4Decompile-Ref 9B-v2 on 15,000 Ghidra-to-source pairs from two Quake engines and test it on two games it never saw: Chocolate Doom and Lanternfall, a 10.8k-line game written for this project so that no model could have memorized it. Every output is spliced back into the real source file and the game is rebuilt, so we measure whether it compiles, whether the function's machine code is identical, and whether recorded gameplay replays identically. The pre-registered fine-tune is worse than the base model (compile rate $-27.9$ points) because its training targets use macro names its prompts never showed, so it learned to invent them. When the prompt includes those definitions, the same recipe beats the base model on all three metrics (compiles $+11.1$, exact $+3.2$, behavior $+5.7$), while an equal-size fine-tune on non-game code gains nothing. Claude models are far stronger, but their lead over the base model is 52 points larger on Doom than on the unseen game, and they reproduce Doom's comments word for word.
+  Can a small fine-tune teach a decompilation model to recover C source for video games? We fine-tune a LoRA adapter for LLM4Decompile-Ref 9B-v2 on 15,000 Ghidra-to-source pairs from two Quake engines, and test it on Chocolate Doom and on Lanternfall, a 10.8k-line game written for this project, so it is not in any model's pretraining data. Every output is spliced back into the real source file and the game is rebuilt, so we measure whether it compiles, whether the function's machine code is identical, and whether recorded gameplay replays identically. The pre-registered fine-tune is worse than the base model (compile rate $-27.8$ points) because its training targets use macro names its prompts never showed, so it learned to invent them. When the prompt includes those definitions, the same recipe beats the base model on all three metrics (compiles $+11.1$, exact $+3.2$, behavior $+5.7$), while an equal-size fine-tune on non-game code gains nothing. Claude models are far stronger, but their lead over the base model is 52 points larger on Doom than on the unseen game, and they reproduce Doom's comments word for word.
 format:
   pdf:
     template: acl-template.tex
@@ -30,7 +30,7 @@ All code, prompts and analysis scripts are in the project repository.\footnote{\
 
 # Related Work
 
-**Neural decompilation.** Early work translated assembly or low-level IR into source with recurrent and tree models [@katz2018rnn; @fu2019coda], and @hosseini2022beyond framed decompilation as neural machine translation across languages. LLM4Decompile [@tan2024llm4decompile] trained decoder-only models from 1.3B to 33B parameters on compiled C functions, in two settings: *End*, which reads assembly, and *Ref*, which refines Ghidra's pseudo-C. Its 9B-v2 Ref model, built on Yi-Coder-9B [@yicoder2024], is our base model. Those evaluations test small standalone functions with unit tests (e.g. ExeBench, @armengol2022exebench). We splice functions into a whole program and replay gameplay, which also tests the use of the program's real globals, struct fields and macros.
+**Neural decompilation.** Early work translated binary code or assembly into source with recurrent and tree models [@katz2018rnn; @fu2019coda]. @hosseini2022beyond framed decompilation as neural machine translation and extended it beyond C to other source languages. LLM4Decompile [@tan2024llm4decompile] trained decoder-only models from 1.3B to 33B parameters on compiled C functions, in two settings: *End*, which reads assembly, and *Ref*, which refines Ghidra's pseudo-C. Its 9B-v2 Ref model, built on Yi-Coder-9B [@yicoder2024], is our base model. LLM4Decompile evaluates re-executability on HumanEval-Decompile, 164 HumanEval problems rewritten in C, and on ExeBench [@armengol2022exebench]: small standalone functions, each run against unit tests or IO examples. We splice functions into a whole program and replay gameplay, which also tests the use of the program's real globals, struct fields and macros.
 
 **Recovering names and types.** DIRE [@lacomis2019dire] and DIRTY [@chen2022dirty] predict variable names and types for decompiler output. Our context block supplies such information from the original source, as an oracle whose effect we measure.
 
@@ -46,7 +46,7 @@ Each game is compiled with gcc 15.2 at a given optimization level, with debug in
 
 **Prompt.** We use the LLM4Decompile-Ref template byte for byte: `# This is the assembly code:\n`, the input, then `\n# What is the source code?\n` (the template says "assembly" although the input is pseudo-C, as in the model's own training). Ghidra's leading comment block is removed. Ghidra placeholders whose address is exactly a symbol of the unstripped build (`FUN_`, `DAT_`, ...) are renamed to the real name. Above the pseudo-C we add a *context block*: plain C declarations of the external symbols the function uses, extracted from the original source with tree-sitter. **Context v1** contains the struct and typedef definitions, global variable declarations and callee prototypes the function references. **Context v2** adds the object- and function-like macros and enum constants it uses. Local variable names are never included. Every model sees the same prompt. A full example is in Appendix A. Pairs whose prompt plus target exceed 4,096 tokens are dropped and counted.
 
-**Fine-tuning.** We train LoRA adapters [@hu2022lora] in bf16 on all attention and MLP projections (rank 16, $\alpha$ = 32, dropout 0.05; 54.5M trainable parameters), for one epoch over 15,000 pairs with learning rate $2\times10^{-4}$ (cosine schedule, 3% warm-up), effective batch size 16 (938 steps), maximum length 4,096 tokens and seed 0. The loss covers only the target source and end-of-sequence token, not the prompt. Each run takes 2.5--4.5 hours on one RTX 5090 (32 GB). Every adapter uses these settings unchanged.
+**Fine-tuning.** We train LoRA adapters [@hu2022lora] in bf16 on all attention and MLP projections (rank 16, $\alpha$ = 32, dropout 0.05; 54.5M trainable parameters), for one epoch over 15,000 pairs with learning rate $2\times10^{-4}$ (cosine schedule, 3% warm-up), effective batch size 16 (938 steps), maximum length 4,096 tokens and seed 0. Each run takes 2.5--4.5 hours on one RTX 5090 (32 GB). Every adapter uses these settings unchanged.
 
 **Inference.** Models are served with vLLM 0.34 [@kwon2023vllm], greedy, one attempt per function, up to $4096 - |\text{prompt}|$ new tokens. The function with the target's name is extracted with tree-sitter; anything else is discarded, and a missing function counts as a failure.
 
@@ -57,11 +57,11 @@ Each game is compiled with gcc 15.2 at a given optimization level, with debug in
 - **9B-v2 + game LoRA**: trained on game pairs (Section 4.1). v1 uses context v1. v2 uses context v2 and removes `static`/`inline` from the function head of each training target, since Ghidra's pseudo-C cannot show linkage. v2 was designed after seeing v1's test outputs and is reported as a post-hoc variant.
 - **9B-v2 + non-game LoRA**: same recipe on 15,000 general-C pairs in 9B-v2's own training format (`decompile-ghidra-100k` from LLM4Binary). That dataset has no source tree, so its prompts have no context block.
 - **Yi-Coder-9B + game LoRA**: the v2 game LoRA recipe on 9B-v2's own base model, to isolate decompilation pre-training.
-- **Claude Haiku, Sonnet and Opus 5.5**: run as tool-less Claude Code subagents. Each reads a file with a fixed instruction (Appendix B), the same three training-set examples (one each at -O0, -O2 and -O3), and ten v2 prompts, and writes one function per task. A hook blocks every other tool. Their sampling settings cannot be set, so decoding is not greedy.
+- **Claude Haiku, Sonnet and Opus 5.5**: run as Claude Code subagents that may only read their batch file and write their answers (no compiler or other tools). Each reads a file with a fixed instruction (Appendix B), the same three training-set examples (one each at -O0, -O2 and -O3), and ten v2 prompts, and writes one function per task. A hook enforces this. Their sampling settings cannot be set, so decoding is not greedy.
 
 # Experimental Setup
 
-**Hypotheses** (from the project proposal). **H1**: the game LoRA beats the un-tuned 9B-v2 and the non-game LoRA on held-out games. **H2**: every model degrades sharply at higher optimization. **H3**: the frontier model's lead over 9B-v2 is larger on famous code (Doom) than on unseen code (Lanternfall).
+**Hypotheses.** **H1**: the game LoRA beats the un-tuned 9B-v2 and the non-game LoRA on held-out games. **H2**: every model degrades sharply at higher optimization. **H3**: the frontier model's lead over 9B-v2 is larger on famous code (Doom) than on unseen code (Lanternfall).
 
 ## Data
 
@@ -79,9 +79,9 @@ Each candidate replaces the original function in its real source file, preceded 
 - **Exact**: the function's normalized disassembly is identical to the reference build's (addresses and symbol offsets masked).
 - **Behavior**: the rebuilt game replays recorded play identically, tick for tick. For Doom these are the three demos in the shareware `doom1.wad`. For Lanternfall they are five seeded scenarios played by a deterministic autoplayer. Both log a hash of game state (and, for Doom, of each frame) every tick. Only functions the replays execute (gcov) are scored, and non-compiling candidates count as failures. This covers 48--52% of Doom functions and 99% of Lanternfall functions.
 
-**Validity checks.** Splicing every original function back in rebuilds a byte-identical binary, and scoring the original source gives 100% on all three metrics. Behavior-neutral edits to 120 random Doom functions caused 0 false failures; deliberately broken functions were caught in every demo.
+**Validity checks.** To confirm the scorer itself is correct, we splice every original function back in: this rebuilds a byte-identical binary and scores 100% on all three metrics. Behavior-neutral edits to 120 random Doom functions caused 0 false failures; deliberately broken functions were caught in every demo.
 
-**Statistics.** All comparisons are paired by function. We report 95% bootstrap confidence intervals [@koehn2004bootstrap] over functions (10,000 resamples, seed 0). H3, H4 and the retry experiment were pre-registered in the repository before their outputs existed. We apply no multiple-comparison correction.
+**Statistics.** All comparisons are paired by function. We report 95% bootstrap confidence intervals [@koehn2004bootstrap] over functions (10,000 resamples, seed 0). The frontier, retry and rejection-sampling experiments had their analysis and success criteria committed to the repository before they were run. Intervals are not corrected for multiple comparisons, so a single significant result among many should be read with caution.
 
 # Results
 
@@ -92,7 +92,7 @@ Each candidate replaces the original function in its real source file, preceded 
 
 ## Pre-registered comparison (context v1)
 
-The game LoRA is worse than the base model on every metric (Table \ref{tab:main}, top). Its compile rate falls by 27.9 points [25.5, 30.3], and its exact and behavior rates also fall significantly (Table \ref{tab:paired}). H1 is not supported. One pattern hints at what went wrong: among replay-covered functions that compile, the LoRA's outputs pass the replay *more* often than the base model's (81.4% vs 62.3%). The LoRA writes better code when it compiles, but it compiles far less often. Section 6.1 explains why.
+The game LoRA is worse than the base model on every metric (Table \ref{tab:main}, top). Its compile rate falls by 27.8 points [25.3, 30.2], and its exact and behavior rates also fall significantly (Table \ref{tab:paired}). H1 is not supported. One pattern hints at what went wrong: among replay-covered functions that compile, the LoRA's outputs pass the replay *more* often than the base model's (81.4% vs 62.3%). The LoRA writes better code when it compiles, but it compiles far less often. Section 6.1 explains why.
 
 ## Fixed prompts (context v2), controls and ablation
 
@@ -124,7 +124,9 @@ The verbatim rate explains the gap. Opus's Doom outputs equal the original sourc
 
 **Compile-feedback retries.** Each function whose output fails to compile gets up to two more attempts. Each prompt is the original prompt, the failed function, the first compiler error (without paths or line numbers) and the question again. Retries raise the base model's compile rate by only 2.3 points [1.8, 3.0] and the LoRA's by 0.9 [0.6, 1.4] (Table \ref{tab:negative}). Neither model was trained to use feedback. 67% (base) and 72% (LoRA) of first retries repeat the failed function byte for byte, and 84% and 82% fail with the same first error. Sampling the retries at temperature 0.8, an exploratory variant pre-registered after we saw the repetition, cuts exact repeats to 39% and 57% but leaves the same-error rate near 79%.
 
-**Rejection sampling (H4).** Following STaR [@zelikman2022star], we sampled the un-tuned 9B-v2 four times on each training pair (one greedy, three at $T{=}0.8$) and kept samples whose single-file compile matched the original object code exactly. 24.3% of pairs had one, and 80% of those differ in text from the original. We replaced those targets and retrained with the same recipe. Pooled, it matches the game LoRA (all differences within 1.1 points, none significant). Its only significant effects are on behavior among functions every system compiles: +9.1 [3.0, 15.2] at Doom -O2 and +4.4 [1.1, 7.7] at Lanternfall -O0. The pre-registered criterion (gains on two metrics on both games) is not met. Its validation loss is *worse* than the game LoRA's (0.210 vs 0.189), a reminder that imitating the original text and producing code that works are different objectives.
+**Rejection sampling.** Following STaR [@zelikman2022star], we sampled the un-tuned 9B-v2 four times on each training pair (one greedy, three at $T{=}0.8$) and kept samples whose single-file compile matched the original object code exactly. 24.3% of pairs had one, and 80% of those differ in text from the original. We replaced those targets and retrained with the same recipe. Pooled, it matches the game LoRA (all differences within 1.1 points, none significant). Its only significant effects are on behavior among functions every system compiles: +9.1 [3.0, 15.2] at Doom -O2 and +4.4 [1.1, 7.7] at Lanternfall -O0. The pre-registered criterion (gains on two metrics on both games) is not met. Its validation loss is *worse* than the game LoRA's (0.210 vs 0.189), a reminder that imitating the original text and producing code that works are different objectives.
+
+\needspace{8\baselineskip}
 
 # Analysis
 
@@ -156,7 +158,7 @@ Game LoRA, context v2 -- identical machine code:
 
 **Invented names.** In 1,864 of 1,983 sampled v1 training targets (94%) that use an all-caps identifier, at least one such identifier appears nowhere in the prompt, because context v1 had no `#define`s or enum constants. Fine-tuning therefore taught the model to *produce project-style names it cannot see*. On the test games it invents them (Figure \ref{fig:eget}): `FL_INUSE` follows the Quake convention (197 v1 training pairs contain `FL_*` flags such as `FL_FLY`) but exists in neither game nor in the training data. Undeclared-identifier errors at -O0 rose from 58 to 207 on Doom and from 57 to 181 on Lanternfall. With macros and enums added (v2), the share of training targets with an unseen all-caps name fell to 37%.
 
-**`static`.** 29% of training targets begin with `static` (common in the Quake code), but linkage is invisible in pseudo-C. The LoRA wrote `static` on 56% of Doom and 29% of Lanternfall functions (base model: 0%), which breaks every function declared non-static in a header (74 and 78 errors).
+**`static`.** 29% of training targets begin with `static` (common in the Quake code), but linkage is invisible in pseudo-C. The LoRA wrote `static` on 56% of Doom and 29% of Lanternfall functions (base model: 0%), which breaks every function declared non-static in a header (74 and 78 errors at -O0; 305 across all four test sets).
 
 Both failures share one cause: the targets required information the inputs did not contain, and the model learned to make it up. A low validation loss (0.234) did not reveal this, because inventing names is the right strategy for minimizing loss on such targets.
 
